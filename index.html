@@ -99,9 +99,11 @@ function editHPPPaket(i){
 function renderPaket(){renderPaketForm();$('tblPaket').innerHTML=`<table><tr><th>Nama Paket</th><th>Kategori</th><th>Komponen</th><th>HPP</th><th>Harga Jual</th><th>Laba</th><th>Aksi</th></tr>${DB.paket.map((p,i)=>`<tr><td>${p.nama}</td><td>${p.kat}</td><td>${p.komponen.map(c=>c.qty+'x '+c.nama).join(', ')}</td><td>${rp(p.hpp)}</td><td>${rp(p.jual)}</td><td>${rp(p.jual-p.hpp)}</td><td><button onclick="editPaketFn('${p.nama}')">Edit</button> <button onclick="editHPPPaket(${i})">Edit HPP</button>"hapusPaket(${i})">Hapus</button></td></tr>`).join('')}</table>`}
 function editPaketFn(n){let p=DB.paket.find(x=>x.nama===n);editPaket=n;$('pk_nama').value=p.nama;$('pk_kat').value=p.kat;$('pk_jual').value=p.jual;$('pk_hpp').value=p.hpp;komponen=JSON.parse(JSON.stringify(p.komponen));renderKomponen();}
 function hapusPaket(i){if(confirm('Hapus paket?')){DB.paket.splice(i,1);save();}}
-function savePelanggan(){let p={nama:$('p_nama').value,hp:$('p_hp').value,wil:$('p_wil').value,area:$('p_area').value,info:$('p_info').value};if(!p.nama)return alert('Nama wajib');DB.pelanggan.push(p);save();alert('Pelanggan tersimpan')}
-function editPelanggan(i){
+function savePelanggan(){let p={nama:$('p_nama').value,hp:$('p_hp').value,wil:$('p_wil').value,area:$('p_area').value,info:$('p_info').value};if(!p.nama)return alert('Nama wajib');if(editIdxPelanggan >= 0){DB.pelanggan[editIdxPelanggan] = p; editIdxPelanggan = -1;} else {DB.pelanggan.push(p);}save();alert('Pelanggan tersimpan')}
+let editIdxPelanggan = -1;
+  function editPelanggan(i){
   let p=DB.pelanggan[i];
+    editIdxPelanggan = i;
   document.getElementById('namaPelanggan').value=p.nama;
   document.getElementById('hpPelanggan').value=p.hp||'';
   alert('Silahkan ubah di form atas, lalu klik Simpan');
