@@ -119,7 +119,8 @@ let editIdxPelanggan = -1;
 function hapusPelanggan(i){
   if(!confirm('Hapus pelanggan ini + semua transaksinya?')) return;
   let nama=DB.pelanggan[i].nama;
-  DB.transaksi=DB.transaksi.filter(t=>t.pelanggan!==nama);
+  if(DB.jual) DB.jual = DB.jual.filter(j=>j.pel!==nama);
+  if(DB.transaksi) DB.transaksi = DB.transaksi.filter(t=>t.pelanggan!==nama);
   DB.pelanggan.splice(i,1);
   save(); renderPelanggan();
 }
