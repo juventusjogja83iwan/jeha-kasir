@@ -103,9 +103,17 @@ function savePelanggan(){let p={nama:$('p_nama').value,hp:$('p_hp').value,wil:$(
 let editIdxPelanggan = -1;
   function editPelanggan(i){
   let p=DB.pelanggan[i];
-    editIdxPelanggan = i;
-  document.getElementById('namaPelanggan').value=p.nama;
-  document.getElementById('hpPelanggan').value=p.hp||'';
+  editIdxPelanggan=i;
+  let namaEl = $('p_nama') || document.getElementById('namaPelanggan');
+  let hpEl = $('p_hp') || document.getElementById('hpPelanggan');
+  let wilEl = $('p_wil') || document.getElementById('wilPelanggan');
+  let areaEl = $('p_area') || document.getElementById('areaPelanggan');
+  let infoEl = $('p_info') || document.getElementById('infoPelanggan');
+  if(namaEl) namaEl.value=p.nama;
+  if(hpEl) hpEl.value=p.hp||'';
+  if(wilEl) wilEl.value=p.wil||'';
+  if(areaEl) areaEl.value=p.area||'';
+  if(infoEl) infoEl.value=p.info||'';
   alert('Silahkan ubah di form atas, lalu klik Simpan');
 }
 function hapusPelanggan(i){
