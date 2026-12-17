@@ -164,6 +164,7 @@ function simpanPembelian(){
   let btnBatal=$('btnBatalBeli'); if(btnBatal) btnBatal.classList.add('hide');
   initBeli(); alert(editBeliIdx===null?'Pembelian tersimpan & sync!':'Pembelian berhasil diedit! Stok & Laporan sudah terupdate!');
 }
+  let editBeliIdx=null;
 function editBeli(i){
   let b=DB.beli[i]; if(!b) return;
   editBeliIdx=i;
