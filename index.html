@@ -228,7 +228,6 @@ else if(jenis==='beli_sup'){let g={};DB.beli.forEach(b=>g[b.sup]=(g[b.sup]||0)+b
 else if(jenis==='hutang'){let g={};DB.beli.forEach(b=>g[b.sup]=(g[b.sup]||0)+b.hutang);html=tbl(['Supplier','Total Hutang'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${rp(e[1])}</td></tr>`).join(''))}
 else if(jenis==='aset'){let tot=DB.barang.reduce((a,b)=>a+b.stok*b.beli,0);html=tbl(['Barang','Stok','Harga Beli','Nilai Aset'],DB.barang.map(b=>`<tr><td>${b.nama}</td><td>${b.stok}</td><td>${rp(b.beli)}</td><td>${rp(b.stok*b.beli)}</td></tr>`).join(''))+`<p><b>Total Aset Persediaan: ${rp(tot)}</b></p>`}
 $('isiLaporan').innerHTML=html||'<p>Belum ada data</p>';}
-  }
 function renderAll(){try{refreshLists();renderBarang();renderPaket();renderPelanggan();renderKaryawan();renderReseller();renderJual();renderBeli();renderJurnal();renderDash();}catch(e){console.log(e)}}
 function exportData(){let b=new Blob([JSON.stringify(DB)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jeha-backup-v5.json';a.click();}
 $('j_tgl').value=new Date().toISOString().slice(0,10);$('b_tgl').value=$('j_tgl').value;$('ju_tgl').value=$('j_tgl').value;renderKaryawanForm();renderAll();
