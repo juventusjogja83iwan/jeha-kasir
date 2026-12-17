@@ -191,6 +191,7 @@ function hapusBeli(i){
   // Hapus permanen -> Laporan (Pembelian Per Supplier/Barang, Hutang, Aset, Neraca) otomatis ikut hilang karena baca DB.beli
   DB.beli.splice(i,1);
   save(); alert('Data pembelian berhasil dihapus! Stok & Laporan sudah terupdate.');
+  }
 function renderBeli(){
   $('tblBeli').innerHTML=`<table><tr><th>No</th><th>Tgl</th><th>Supplier</th><th>Item</th><th>Total</th><th>Opsi</th><th>Hutang</th><th>Aksi</th></tr>${DB.beli.map((b,i)=>`<tr><td>${b.no}</td><td>${b.tgl}</td><td>${b.sup}</td><td>${b.items.map(it=>it.qty+'x '+it.nama).join(', ')}</td><td>${rp(b.total)}</td><td>${b.opsi}</td><td>${rp(b.hutang)}</td><td><button onclick="editBeli(${i})">Edit</button> <button onclick="hapusBeli(${i})" style="background:#dc2626;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer">Hapus</button></td></tr>`).join('')}</table>`;
 }
