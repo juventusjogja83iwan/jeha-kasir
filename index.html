@@ -173,6 +173,9 @@ function simpanPembelian(){
   beliItems.forEach(it=>{ let b=DB.barang.find(x=>x.kode===it.kode); if(b){ b.stok+=it.qty; b.beli=it.harga; b.laba=b.jual-it.harga; b.margin=b.beli?((b.jual-b.beli)/b.beli*100).toFixed(1):0; }});
   save(); beliItems=[]; editBeliIdx=null;
   let btn=$('btnSimpanBeli'); if(btn) btn.innerText='Simpan & Tambah Stok';
+  let btnBatal=$('btnBatalBeli'); if(btnBatal) btnBatal.classList.add('hide');
+  initBeli(); alert(editBeliIdx===null?'Pembelian tersimpan & sync!':'Pembelian berhasil diedit! Stok & Laporan sudah terupdate!');
+  editBeliIdx=null;
   }
   if(!DB.bayarHutang) DB.bayarHutang=[];
 function renderHutang(){
@@ -191,10 +194,7 @@ function pilihHutang(i){ document.getElementById('hut_pilih').value=i; updateHut
 function updateHutInfo(){ let idx=document.getElementById('hut_pilih').value; let b=DB.beli[idx]; document.getElementById('hut_info').innerHTML=b?`Supplier: <b>${b.sup}</b> | No: ${b.no||''} | Total: ${rp(b.total)} | Sisa: <b>${rp(b.hutang)}</b> | Tempo: ${b.tempo||''}`:'-'; if(b) document.getElementById('hut_nom').value=b.hutang; }
 function doBayarHutang(){ let idx=document.getElementById('hut_pilih').value; let b=DB.beli[idx]; if(!b) return alert('Pilih hutang dulu!'); let nom=parseInt(document.getElementById('hut_nom').value||0); if(!nom||nom<=0) return alert('Isi nominal!'); if(nom>b.hutang) return alert('Melebihi sisa! Sisa: '+rp(b.hutang)); let dari=document.getElementById('hut_dari').value; let ket=document.getElementById('hut_ket').value; let tgl=new Date().toISOString().slice(0,10); b.hutang-=nom; DB.bayarHutang.push({tgl,sup:b.sup,no:b.no||'',nom,dari,ket}); if(!DB.jurnal) DB.jurnal=[]; DB.jurnal.push({tgl,kat:'Bayar Hutang',nom,ket:`Bayar hutang ${b.sup} ${b.no||''} - ${ket||''} dari ${dari}`}); save(); renderAll(); renderHutang(); document.getElementById('hut_ket').value=''; alert('Berhasil bayar '+rp(nom)+'! Sisa '+b.sup+' tinggal '+rp(b.hutang)); }
 function detailHutangSupplier(sup){ let beli=DB.beli.filter(b=>b.sup==sup); let bayar=(DB.bayarHutang||[]).filter(h=>h.sup==sup); document.getElementById('lapHutangDetail').innerHTML=`<div class="card"><h4>Detail - ${sup}</h4><b>Pembelian:</b><br>${beli.map(b=>`• ${b.tgl||''} ${b.no||''} - Total ${rp(b.total)} - Sisa ${rp(b.hutang)}`).join('<br>')}<br><br><b>Riwayat Bayar:</b><br>${bayar.map(h=>`• ${h.tgl} - Bayar ${rp(h.nom)} dari ${h.dari} - ${h.ket||''}`).join('<br>')||'Belum ada pembayaran'}</div>`; }
-  let btnBatal=$('btnBatalBeli'); if(btnBatal) btnBatal.classList.add('hide');
-  initBeli(); alert(editBeliIdx===null?'Pembelian tersimpan & sync!':'Pembelian berhasil diedit! Stok & Laporan sudah terupdate!');
 }
-  editBeliIdx=null;
 function editBeli(i){
   let b=DB.beli[i]; if(!b) return;
   editBeliIdx=i;
