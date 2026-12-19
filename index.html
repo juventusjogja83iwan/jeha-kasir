@@ -64,7 +64,7 @@ function listenCloud(){
     cloudReady=true;
   });
 }
-const pages=['dashboard','karyawan','reseller','master','paket','pelanggan','stok','penjualan','pembelian','jurnal','laporan'];
+const pages=['dashboard','karyawan','reseller','master','paket','pelanggan','stok','penjualan','pembelian','hutang','jurnal','laporan'];
   function applyPermissions(){
 let r=(currentUser&&currentUser.jab||'').toLowerCase();
 let btnStok=document.querySelector('button[onclick="adjustStok()"]');
@@ -76,7 +76,7 @@ function doLogin(){let u=$('lg_user').value.trim();if(cloudOn&&!cloudReady){ $('
 function doLogout(){currentUser=null;$('loginPage').classList.remove('hide');$('app').classList.add('hide');}
 function buildNav(){let allowed=currentUser?currentUser.akses:pages;$('nav').innerHTML=pages.filter(p=>allowed.includes(p)).map(p=>`<button onclick="show('${p}')">${p.toUpperCase()}</button>`).join('');}
 function can(p){if(p=='hutang') return currentUser&&currentUser.akses.includes('pembelian'); return currentUser&&currentUser.akses.includes(p)}
-function show(p){if(!can(p)){alert('Akses ditolak!');return}pages.forEach(x=>{let el=$('p-'+x);if(el)el.classList.toggle('hide',x!==p)});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase()===p));if(p==='penjualan')initJual();if(p==='pembelian')initBeli();if(p==='stok')renderStok();if(p==='paket')renderPaket();if(p==='karyawan')renderKaryawan();if(p==='reseller')renderReseller();if(p==='laporan')renderLaporan();renderAll();}
+function show(p){if(!can(p)){alert('Akses ditolak!');return}pages.forEach(x=>{let el=$('p-'+x);if(el)el.classList.toggle('hide',x!==p)});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase()===p));if(p==='penjualan')initJual();if(p==='pembelian')initBeli();if(p==='hutang')renderHutang();if(p==='stok')renderStok();if(p==='paket')renderPaket();if(p==='karyawan')renderKaryawan();if(p==='reseller')renderReseller();if(p==='laporan')renderLaporan();renderAll();}
 function calcMargin(){let b=+($('m_beli').value||0),j=+($('m_jual').value||0);$('m_laba').value=j-b;$('m_margin').value=b?((j-b)/b*100).toFixed(1):0}
 function uniq(a){return [...new Set(a.filter(Boolean))]}
 function refreshLists(){let g=uniq(DB.barang.map(b=>b.gudang)),k=uniq(DB.barang.map(b=>b.kat)),s=uniq(DB.barang.map(b=>b.sat)),sup=uniq([...DB.supplier,...DB.barang.map(b=>b.sup)]),w=uniq([...DB.pelanggan.map(b=>b.wil),...DB.reseller.map(b=>b.wil)]),ar=uniq([...DB.pelanggan.map(b=>b.area),...DB.reseller.map(b=>b.area)]),pk=uniq(DB.paket.map(b=>b.kat));$('l_gudang').innerHTML=g.map(x=>`<option value="${x}">`).join('');$('l_kat').innerHTML=k.map(x=>`<option value="${x}">`).join('');$('l_sat').innerHTML=s.map(x=>`<option value="${x}">`).join('');$('l_sup').innerHTML=sup.map(x=>`<option value="${x}">`).join('');$('l_wil').innerHTML=w.map(x=>`<option value="${x}">`).join('');$('l_area').innerHTML=ar.map(x=>`<option value="${x}">`).join('');$('l_pkat').innerHTML=pk.map(x=>`<option value="${x}">`).join('');}
