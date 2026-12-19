@@ -261,7 +261,9 @@ else if(jenis==='beli_sup'){let g={};DB.beli.forEach(b=>g[b.sup]=(g[b.sup]||0)+b
 else if(jenis==='bayar_hutang'){
   let sups = [...new Set([...(DB.beli||[]).map(b=>b.sup), ...(DB.bayarHutang||[]).map(h=>h.sup)].filter(Boolean))];
   let pilih = document.getElementById('lap_sup_hutang') ? document.getElementById('lap_sup_hutang').value : 'Semua';
-  let list = (DB.bayarHutang||[]).filter(h=> pilih==='Semua' || h.sup===pilih);
+  let dari = document.getElementById('lap_dari') ? document.getElementById('lap_dari').value : '';
+let sampai = document.getElementById('lap_sampai') ? document.getElementById('lap_sampai').value : '';
+let list = (DB.bayarHutang||[]).filter(h=> (pilih==='Semua' || h.sup===pilih) && (!dari || h.tgl>=dari) && (!sampai || h.tgl<=sampai));
   let tot = list.reduce((a,h)=>a+(h.nom||0),0);
   html = `<div style="margin-bottom:10px"><label>Pilih Supplier</label><select id="lap_sup_hutang" onchange="renderLaporan()"><option>Semua</option>${sups.map(s=>`<option ${s===pilih?'selected':''}>${s}</option>`).join('')}</select></div>` + tbl(['Tanggal','Supplier','No Pembelian','Nominal','Dari','Keterangan'], list.map(h=>`<tr><td>${h.tgl}</td><td>${h.sup}</td><td>${h.no||''}</td><td>${rp(h.nom)}</td><td>${h.dari}</td><td>${h.ket||''}</td></tr>`).join('')) + `<p><b>Total Dibayar ${pilih}: ${rp(tot)}</b></p>`;
 }
