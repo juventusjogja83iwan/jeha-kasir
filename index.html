@@ -173,6 +173,7 @@ function simpanPembelian(){
   beliItems.forEach(it=>{ let b=DB.barang.find(x=>x.kode===it.kode); if(b){ b.stok+=it.qty; b.beli=it.harga; b.laba=b.jual-it.harga; b.margin=b.beli?((b.jual-b.beli)/b.beli*100).toFixed(1):0; }});
   save(); beliItems=[]; editBeliIdx=null;
   let btn=$('btnSimpanBeli'); if(btn) btn.innerText='Simpan & Tambah Stok';
+  }
   if(!DB.bayarHutang) DB.bayarHutang=[];
 function renderHutang(){
   let sel=document.getElementById('hut_pilih'); if(!sel) return;
