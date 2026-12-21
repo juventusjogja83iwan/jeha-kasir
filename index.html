@@ -301,22 +301,25 @@ try{$('j_paket').addEventListener('change',updatePaketInfo)}catch(e){}
 try{$('pk_jual').addEventListener('input',renderKomponen)}catch(e){}
 if(cloudOn){ listenCloud(); document.getElementById('syncStatus').innerText='☁️ Firebase Tersambung - Mode Cloud Aktif'; }
 function gambarGrafik(){
-  const c = document.getElementById('chartJual');
+  const c=document.getElementById('chartJual');
   if(!c) return;
-  let data = [5,8,6,9,7,10,12];
-  try{
-    const all = JSON.parse(localStorage.getItem('penjualan')||localStorage.getItem('jual')||localStorage.getItem('sales')||'[]');
-    if(all.length){
-      const h = {};
-      all.slice(-30).forEach(x=>{
-        const t = (x.tanggal||x.date||'').slice(0,10) || 'x';
-        h[t] = (h[t]||0) + Number(x.total||x.nominal||x.jumlah||0);
-      });
-      const vals = Object.values(h).slice(-7);
-      if(vals.length) data = vals;
-    }
-  }catch(e){}
-  new Chart(c,{type:'bar',data:{labels:['-6','-5','-4','-3','-2','-1','Hari Ini'],datasets:[{data:data,backgroundColor:'#d4af37'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff'}}}}});
+  c.width = c.offsetWidth || 300;
+  c.height = 150;
+  const x=c.getContext('2d');
+  x.clearRect(0,0,c.width,c.height);
+  const data=[STRIPPED binary array with 7 items];
+  const max=Math.max(...data);
+  data.forEach((v,i)=>{
+    const h=(v/max)*110;
+    const bw=c.width/7-12;
+    const px=i*(bw+12)+6;
+    x.fillStyle='#d4af37';
+    x.fillRect(px, 130-h, bw, h);
+    x.fillStyle='#fff';
+    x.font='12px Arial';
+    x.fillText(v, px+5, 125-h);
+  });
 }
-setTimeout(gambarGrafik,1200);
+setTimeout(gambarGrafik,800);
+setTimeout(gambarGrafik,2000);
 </script></body></html>
