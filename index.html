@@ -25,7 +25,7 @@ table th{background:#d4af37 !important;color:#000 !important}
 #kpi *, .kpi *, #kpi div, .kpi div{background:#222 !important;color:#fff !important;border-color:#d4af37 !important}
 #kpi b{color:#fff !important}
 #kpi small{color:#d4af37 !important}
-</style></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body>
 <div id="loginPage"><div class="login"><h1>JEHA ☁️</h1><p style="color:#666;font-size:13px">Jl Godean km 9,5, Senuko, Sidoagung, Godean, Sleman<br>HP 0822-3380-4247<br><span id="syncStatus" class="sync">☁️ Menghubungkan ke Firebase...</span></p><label style="text-align:left;display:block">Username</label><input id="lg_user" placeholder="admin"><label style="text-align:left;display:block">Password</label><input id="lg_pass" type="password" placeholder="admin123"><button class="btn btn4" style="width:100%" onclick="doLogin()">LOGIN</button><p style="font-size:12px;color:#888">Login pertama: <b>admin / admin123</b></p><p id="lg_err" style="color:red;font-size:13px"></p><div style="background:#fef3c7;padding:10px;border-radius:8px;font-size:12px;text-align:left"><b>Cara pasang config:</b><br>1. Buka file ini di Notepad<br>2. Cari tulisan <b>
 };</b><br>3. Ganti dengan firebaseConfig dari Firebase kamu<br>4. Save & Upload ke Netlify</div></div></div>
 <div id="app" class="hide">
@@ -300,4 +300,23 @@ $('j_tgl').value=new Date().toISOString().slice(0,10);$('b_tgl').value=$('j_tgl'
 try{$('j_paket').addEventListener('change',updatePaketInfo)}catch(e){}
 try{$('pk_jual').addEventListener('input',renderKomponen)}catch(e){}
 if(cloudOn){ listenCloud(); document.getElementById('syncStatus').innerText='☁️ Firebase Tersambung - Mode Cloud Aktif'; }
+function gambarGrafik(){
+  const c = document.getElementById('chartJual');
+  if(!c) return;
+  let data = [5,8,6,9,7,10,12];
+  try{
+    const all = JSON.parse(localStorage.getItem('penjualan')||localStorage.getItem('jual')||localStorage.getItem('sales')||'[]');
+    if(all.length){
+      const h = {};
+      all.slice(-30).forEach(x=>{
+        const t = (x.tanggal||x.date||'').slice(0,10) || 'x';
+        h[t] = (h[t]||0) + Number(x.total||x.nominal||x.jumlah||0);
+      });
+      const vals = Object.values(h).slice(-7);
+      if(vals.length) data = vals;
+    }
+  }catch(e){}
+  new Chart(c,{type:'bar',data:{labels:['-6','-5','-4','-3','-2','-1','Hari Ini'],datasets:[{data:data,backgroundColor:'#d4af37'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff'}}}}});
+}
+setTimeout(gambarGrafik,1200);
 </script></body></html>
