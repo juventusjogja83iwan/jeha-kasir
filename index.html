@@ -214,7 +214,12 @@ function updateHutInfo(){ let idx=document.getElementById('hut_pilih').value; le
 function doBayarHutang(){ let idx=document.getElementById('hut_pilih').value; let b=DB.beli[idx]; if(!b) return alert('Pilih hutang dulu!'); let nom=parseInt(document.getElementById('hut_nom').value||0); if(!nom||nom<=0) return alert('Isi nominal!'); if(nom>b.hutang) return alert('Melebihi sisa! Sisa: '+rp(b.hutang)); let dari=document.getElementById('hut_dari').value; let ket=document.getElementById('hut_ket').value; let tgl=new Date().toISOString().slice(0,10); b.hutang-=nom; if(!DB.bayarHutang) DB.bayarHutang=[]; DB.bayarHutang.push({tgl,sup:b.sup,no:b.no||'',nom,dari,ket}); if(!DB.jurnal) DB.jurnal=[]; DB.jurnal.push({tgl,kat:'Bayar Hutang',nom,ket:`Bayar hutang ${b.sup} ${b.no||''} - ${ket||''} dari ${dari}`}); save(); renderAll(); renderHutang(); document.getElementById('hut_ket').value=''; alert('Berhasil bayar '+rp(nom)+'! Sisa '+b.sup+' tinggal '+rp(b.hutang)); }
 function hapusBayarHutang(i){
   if(!confirm('Hapus riwayat '+DB.bayarHutang[i].sup+' '+rp(DB.bayarHutang[i].nom)+'?')) return;
-  DB.bayarHutang.splice(i,1); save(); location.reload();
+  DB.bayarHutang.splice(i,1); 
+  save();
+  setTimeout(()=>{ 
+    if(typeof renderHutang==='function') renderHutang();
+    if(typeof gambarGrafik==='function') gambarGrafik();
+  },500);
 }
 function detailHutangSupplier(sup){ let beli=DB.beli.filter(b=>b.sup==sup); let bayar=(DB.bayarHutang||[]).filter(h=>h.sup==sup); document.getElementById('lapHutangDetail').innerHTML=`<div class="card"><h4>Detail - ${sup}</h4><b>Pembelian:</b><br>${beli.map(b=>`• ${b.tgl||''} ${b.no||''} - Total ${rp(b.total)} - Sisa ${rp(b.hutang)}`).join('<br>')}<br><br><b>Riwayat Bayar:</b><br>${bayar.map(h=>`• ${h.tgl} - Bayar ${rp(h.nom)} dari ${h.dari} - ${h.ket||''}`).join('<br>')||'Belum ada pembayaran'}</div>`; }
 function editBeli(i){
