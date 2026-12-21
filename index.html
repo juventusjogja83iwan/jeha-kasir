@@ -31,7 +31,7 @@ table th{background:#d4af37 !important;color:#000 !important}
 <div id="app" class="hide">
 <header><b>JEHA ☁️ CLOUD</b><small>Jl Godean km 9,5, Senuko, Sidoagung, Godean, Sleman • HP 0822-3380-4247 • Login: <b id="curUser"></b> (<span id="curRole"></span>) • <span id="syncStatus2" class="sync">☁️ Tersambung</span> <button onclick="doLogout()" style="background:#fff;color:#111;border:0;border-radius:99px;padding:4px 10px;cursor:pointer;margin-left:8px">Logout</button></small></header>
 <nav id="nav"></nav><div class="wrap"><div id="marquee"></div>
-<section id="p-dashboard" class="page"><div class="card"><h3>Dashboard JEHA - Cloud Sync</h3><div class="kpi" id="kpi"></div><p style="font-size:13px;color:#666">Data tersimpan di Firebase, otomatis nyambung ke semua HP & komputer. Kalau kasir input di toko, owner di rumah langsung lihat.</p><div class="flex"><button class="btn" onclick="show('penjualan')">+ Penjualan</button><button class="btn btn2" onclick="show('pembelian')">+ Pembelian</button><button class="btn btnP" onclick="show('hutang')">💳 Bayar Hutang</button><button class="btn btnP" onclick="show('paket')">+ Master Paket</button><button class="btn btn4" onclick="exportData()">Backup</button></div></div><div class="card"><h3>Barang & Paket Terlaris + Top Reseller</h3><div id="topBarang"></div><div id="topReseller" style="margin-top:10px"></div></div><div class="card"><h3>📊 Grafik Penjualan 7 Hari Terakhir</h3><canvas id="chartJual" height="80"></canvas></div></section>
+<section id="p-dashboard" class="page"><div class="card"><h3>Dashboard JEHA - Cloud Sync</h3><div class="kpi" id="kpi"></div><p style="font-size:13px;color:#666">Data tersimpan di Firebase, otomatis nyambung ke semua HP & komputer. Kalau kasir input di toko, owner di rumah langsung lihat.</p><div class="flex"><button class="btn" onclick="show('penjualan')">+ Penjualan</button><button class="btn btn2" onclick="show('pembelian')">+ Pembelian</button><button class="btn btnP" onclick="show('hutang')">💳 Bayar Hutang</button><button class="btn btnP" onclick="show('paket')">+ Master Paket</button><button class="btn btn4" onclick="exportData()">Backup</button></div></div><div class="card"><h3>Barang & Paket Terlaris + Top Reseller</h3><div id="topBarang"></div><div id="topReseller" style="margin-top:10px"></div></div><div class="card"><h3>📊 Grafik Penjualan 7 Hari Terakhir</h3><div style="height:95px"><canvas id="chartJual"></canvas></div></div></section>
 <section id="p-karyawan" class="page hide"><div class="card"><h3>Master Karyawan + Atur Hak Akses</h3><div class="row"><div><label>Nama Karyawan</label><input id="k_nama"></div><div><label>Username</label><input id="k_user"></div><div><label>Password</label><input id="k_pass" type="text"></div><div><label>Jabatan</label><select id="k_jab"><option>Admin</option><option>Owner</option><option>Kasir</option><option>Gudang</option><option>Staff</option></select></div></div><label>Hak Akses:</label><div class="chk" id="k_akses"></div><button class="btn btn4" onclick="saveKaryawan()">Simpan Karyawan</button></div><div class="card"><div id="tblKaryawan"></div></div></section>
 <section id="p-reseller" class="page hide"><div class="card"><h3>Master Reseller</h3><div class="row"><div><label>Nama Reseller</label><input id="r_nama"></div><div><label>No HP</label><input id="r_hp"></div><div><label>Alamat</label><input id="r_alamat"></div><div><label>Wilayah</label><input id="r_wil"></div><div><label>Area</label><input id="r_area"></div></div><button class="btn btnR" onclick="saveReseller()">Simpan Reseller</button></div><div class="card"><div id="tblReseller"></div></div></section>
 <section id="p-master" class="page hide"><div class="card"><h3>Master Barang</h3><div class="row"><div><label>Gudang</label><input id="m_gudang" list="l_gudang"><datalist id="l_gudang"></datalist></div><div><label>Kode</label><input id="m_kode" placeholder="BRG001"></div><div><label>Nama Barang</label><input id="m_nama"></div><div><label>Kategori</label><input id="m_kat" list="l_kat"><datalist id="l_kat"></datalist></div><div><label>Satuan</label><input id="m_sat" list="l_sat"><datalist id="l_sat"></datalist></div><div><label>Supplier</label><input id="m_sup" list="l_sup"><datalist id="l_sup"></datalist></div><div><label>Harga Beli</label><input id="m_beli" type="number" oninput="calcMargin()"></div><div><label>Harga Jual</label><input id="m_jual" type="number" oninput="calcMargin()"></div><div><label>Margin %</label><input id="m_margin" readonly></div><div><label>Laba Rp</label><input id="m_laba" readonly></div><div><label>Saldo Awal</label><input id="m_awal" type="number" value="0"></div><div><label>Stok Minimal</label><input id="m_min" type="number" value="5"></div></div><button class="btn btn4" onclick="saveBarang()">Simpan Barang</button> <button class="btn" onclick="resetBarang()">Reset</button></div><div class="card"><input id="cariBarang" placeholder="Cari barang..." oninput="renderBarang()"><div id="tblBarang"></div></div></section>
@@ -303,23 +303,33 @@ if(cloudOn){ listenCloud(); document.getElementById('syncStatus').innerText='☁
 function gambarGrafik(){
   const c=document.getElementById('chartJual');
   if(!c) return;
-  c.width = c.offsetWidth || 300;
-  c.height = 90;
+  c.width=c.offsetWidth||300;
+  c.height=90;
   const x=c.getContext('2d');
   x.clearRect(0,0,c.width,c.height);
-  const data=[5,8,6,9,7,10,12];
-  const max=Math.max(...data);
+  let labels=[]; let data=[];
+  for(let i=6;i>=0;i--){
+    let d=new Date(); d.setDate(d.getDate()-i);
+    let tgl=d.toISOString().slice(0,10);
+    labels.push(i===0?'Hari Ini':tgl.slice(5));
+    let total=0;
+    (DB.jual||[]).forEach(j=>{
+      if((j.tgl||'').slice(0,10)===tgl) total+=(j.total||0);
+    });
+    data.push(total);
+  }
+  const max=Math.max(...data,1);
   data.forEach((v,i)=>{
     const h=(v/max)*60;
     const bw=c.width/7-12;
     const px=i*(bw+12)+6;
     x.fillStyle='#d4af37';
-    x.fillRect(px, 130-h, bw, h);
+    x.fillRect(px,80-h,bw,h);
     x.fillStyle='#fff';
-    x.font='12px Arial';
-    x.fillText(v, px+5, 125-h);
+    x.font='10px Arial';
+    x.fillText(v>0?(v/1000)+'k':'0',px+5,75-h);
+    x.fillText(labels[i],px,88);
   });
 }
 setTimeout(gambarGrafik,800);
-setTimeout(gambarGrafik,2000);
 </script></body></html>
