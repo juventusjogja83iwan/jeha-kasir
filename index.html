@@ -203,7 +203,7 @@ function renderHutang(){
   sel.innerHTML=belum.map(b=>`<option value="${b.idx}">${b.no||('#'+(b.idx+1))} - ${b.sup} - Sisa ${rp(b.hutang)} - Tempo ${b.tempo||''}</option>`).join('')||'<option value="">Tidak ada hutang</option>';
   updateHutInfo();
   document.getElementById('listHutang').innerHTML=belum.map(b=>`<div class="flex" style="justify-content:space-between"><div><b>${b.sup}</b> <small>${b.no||''} - ${b.tgl||''}</small><br>Total ${rp(b.total)} - Sisa <b>${rp(b.hutang)}</b></div><button class="btn btn2" onclick="pilihHutang(${b.idx})">Bayar</button></div>`).join('')||'<p>Semua hutang lunas ✅</p>';
-  document.getElementById('listRiwayatHutang').innerHTML=(DB.bayarHutang||[]).slice().reverse().map(h=>`<div><small>${h.tgl}</small> - <b>${rp(h.nom)}</b> - ${h.sup} - dari ${h.dari} - ${h.ket||''}</div>`).join('')||'<p>Belum ada pembayaran</p>';
+  document.getElementById('listRiwayatHutang').innerHTML=(DB.bayarHutang||[]).slice().reverse().map((h,i)=>{let idx=DB.bayarHutang.length-1-i;return `<div><small>${h.tgl}</small> - <b>${rp(h.nom)}</b> - ${h.sup} - dari ${h.dari} - ${h.ket||''} <button onclick="hapusBayarHutang(${idx})">❌</button></div>`}).join('')||'<p>Belum ada pembayaran</p>';
   let map={};
   DB.beli.forEach(b=>{ if(!map[b.sup]) map[b.sup]={sup:b.sup,total:0,dibayar:0,sisa:0}; map[b.sup].total+=(b.total||0); map[b.sup].sisa+=(b.hutang||0); });
   (DB.bayarHutang||[]).forEach(h=>{ if(!map[h.sup]) map[h.sup]={sup:h.sup,total:0,dibayar:0,sisa:0}; map[h.sup].dibayar+=(h.nom||0); });
@@ -212,6 +212,10 @@ function renderHutang(){
 function pilihHutang(i){ document.getElementById('hut_pilih').value=i; updateHutInfo(); show('hutang'); }
 function updateHutInfo(){ let idx=document.getElementById('hut_pilih').value; let b=DB.beli[idx]; document.getElementById('hut_info').innerHTML=b?`Supplier: <b>${b.sup}</b> | No: ${b.no||''} | Total: ${rp(b.total)} | Sisa: <b>${rp(b.hutang)}</b> | Tempo: ${b.tempo||''}`:'-'; if(b) document.getElementById('hut_nom').value=b.hutang; }
 function doBayarHutang(){ let idx=document.getElementById('hut_pilih').value; let b=DB.beli[idx]; if(!b) return alert('Pilih hutang dulu!'); let nom=parseInt(document.getElementById('hut_nom').value||0); if(!nom||nom<=0) return alert('Isi nominal!'); if(nom>b.hutang) return alert('Melebihi sisa! Sisa: '+rp(b.hutang)); let dari=document.getElementById('hut_dari').value; let ket=document.getElementById('hut_ket').value; let tgl=new Date().toISOString().slice(0,10); b.hutang-=nom; if(!DB.bayarHutang) DB.bayarHutang=[]; DB.bayarHutang.push({tgl,sup:b.sup,no:b.no||'',nom,dari,ket}); if(!DB.jurnal) DB.jurnal=[]; DB.jurnal.push({tgl,kat:'Bayar Hutang',nom,ket:`Bayar hutang ${b.sup} ${b.no||''} - ${ket||''} dari ${dari}`}); save(); renderAll(); renderHutang(); document.getElementById('hut_ket').value=''; alert('Berhasil bayar '+rp(nom)+'! Sisa '+b.sup+' tinggal '+rp(b.hutang)); }
+function hapusBayarHutang(i){
+  if(!confirm('Hapus riwayat '+DB.bayarHutang[i].sup+' '+rp(DB.bayarHutang[i].nom)+'?')) return;
+  DB.bayarHutang.splice(i,1); save(); location.reload();
+}
 function detailHutangSupplier(sup){ let beli=DB.beli.filter(b=>b.sup==sup); let bayar=(DB.bayarHutang||[]).filter(h=>h.sup==sup); document.getElementById('lapHutangDetail').innerHTML=`<div class="card"><h4>Detail - ${sup}</h4><b>Pembelian:</b><br>${beli.map(b=>`• ${b.tgl||''} ${b.no||''} - Total ${rp(b.total)} - Sisa ${rp(b.hutang)}`).join('<br>')}<br><br><b>Riwayat Bayar:</b><br>${bayar.map(h=>`• ${h.tgl} - Bayar ${rp(h.nom)} dari ${h.dari} - ${h.ket||''}`).join('<br>')||'Belum ada pembayaran'}</div>`; }
 function editBeli(i){
   let b=DB.beli[i]; if(!b) return;
