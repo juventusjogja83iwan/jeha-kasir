@@ -343,4 +343,28 @@ function gambarGrafik(){
   });
 }
 setTimeout(gambarGrafik,800);
+// Paksa semua input tanggal tampil DD/MM/YYYY
+function paksaFormatTanggal(){
+  document.querySelectorAll('input[type="date"]').forEach(inp=>{
+    if(inp.dataset.udah) return;
+    inp.dataset.udah = 1;
+    inp.type = 'text';
+    inp.readOnly = true;
+    inp.value = inp.value ? inp.value.split('-').reverse().join('/') : tglLokal().split('-').reverse().join('/');
+    inp.addEventListener('click', ()=>{
+      let tmp = document.createElement('input');
+      tmp.type = 'date';
+      tmp.value = inp.value.split('/').reverse().join('-');
+      tmp.style.position='absolute'; tmp.style.opacity='0';
+      document.body.appendChild(tmp);
+      tmp.showPicker ? tmp.showPicker() : tmp.click();
+      tmp.addEventListener('change', ()=>{
+        inp.value = tmp.value.split('-').reverse().join('/');
+        inp.dispatchEvent(new Event('change'));
+        tmp.remove();
+      });
+    });
+  });
+}
+setInterval(paksaFormatTanggal, 500);
 </script></body></html>
