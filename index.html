@@ -38,6 +38,7 @@ table th{background:#d4af37 !important;color:#000 !important}
   <div style="text-align:center">
     <div id="valWil" style="font:700 14px system-ui; color:#fff">Rp0</div>
     <canvas id="chartWil" style="height:220px;max-height:220px"></canvas>
+    <div id="listWil" style="margin-top:8px"></div>
     <div id="listWil" style="font-size:12px;line-height:1.6;color:#333"></div>
   </div>
 
@@ -414,6 +415,10 @@ function gambarGrafikArea(){
     gWil[wil]=(gWil[wil]||0)+(j.total||0);
   });
   let sortWil=Object.entries(gWil).sort((a,b)=>b[1]-a[1]);
+  let totWil=Object.values(gWil).reduce((a,b)=>a+b,0);
+  let elVal=document.getElementById('valWil'); if(elVal) elVal.textContent=fmt(totWil);
+  let elList=document.getElementById('listWil');
+  if(elList) elList.innerHTML=sortWil.map(w=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>${w[0]}</span><b>${fmt(w[1])}</b></div>`).join('');
   let labWil=sortWil.map(x=>x[0]); let datWil=sortWil.map(x=>x[1]);
   if(!labWil.length){ labWil=['Umum']; datWil=[0]; }
   let c=document.getElementById('chartWil'); if(!c) return;
