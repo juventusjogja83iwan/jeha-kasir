@@ -403,20 +403,15 @@ function gambarBarManual(id, obj){
   if(listEl) listEl.innerHTML = entries.map(e=>'<div>'+e[0]+' - Rp'+Math.round(e[1]/1000)+'k</div>').join('');
 }
 function gambarGrafikArea(){
-  let gWil={}, gArea={};
+  let gWil={};
   (DB.jual||[]).forEach(j=>{
-    let namaPel = j.pel || j.pelanggan || j.nama || j.customer || '';
-    let namaRes = j.reseller || j.res || '';
-    let p=(DB.pelanggan||[]).find(v=>v.nama===namaPel);
-    let r=(DB.reseller||[]).find(v=>v.nama===namaRes);
-    let wil=(p&&(p.wilayah||p.wil))||(r&&(r.wilayah||r.wil))||'Umum';
-    let area=(p&&(p.area||p.wilayah2))||(r&&(r.area||r.wilayah2))||'Tanpa Area';
+    let namaPel=String(j.pel||j.pelanggan||'').trim().toLowerCase();
+    let p=(DB.pelanggan||[]).find(v=>String(v.nama||'').trim().toLowerCase()===namaPel);
+    let namaRes=String(j.reseller||'').trim().toLowerCase();
+    let r=(DB.reseller||[]).find(v=>String(v.nama||'').trim().toLowerCase()===namaRes);
+    let wil=(p&&(p.wilayah||p.wil||p.area))||(r&&(r.wilayah||r.wil||r.area))||'Umum';
     gWil[wil]=(gWil[wil]||0)+(j.total||0);
-    gArea[area]=(gArea[area]||0)+(j.total||0);
   });
-  gambarBarManual('chartWil', gWil);
-  gambarBarManual('chartArea', gArea);
-}
 setTimeout(gambarGrafikArea,800);
 // sembunyiin grafik kalau bukan dashboard
 (function(){
