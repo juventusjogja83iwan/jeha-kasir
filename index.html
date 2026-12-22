@@ -33,7 +33,7 @@ table th{background:#d4af37 !important;color:#000 !important}
 <nav id="nav"></nav><div class="wrap"><div id="marquee"></div>
 <section id="p-dashboard" class="page"><div class="card"><h3>Dashboard JEHA - Cloud Sync</h3><div class="kpi" id="kpi"></div><p style="font-size:13px;color:#666">Data tersimpan di Firebase, otomatis nyambung ke semua HP & komputer. Kalau kasir input di toko, owner di rumah langsung lihat.</p><div class="flex"><button class="btn" onclick="show('penjualan')">+ Penjualan</button><button class="btn btn2" onclick="show('pembelian')">+ Pembelian</button><button class="btn btnP" onclick="show('hutang')">💳 Bayar Hutang</button><button class="btn btnP" onclick="show('paket')">+ Master Paket</button><button class="btn btn4" onclick="exportData()">Backup</button></div></div><div class="card"><h3>Barang & Paket Terlaris + Top Reseller</h3><div id="topBarang"></div><div id="topReseller" style="margin-top:10px"></div></div><div class="card"><h3>📊 Grafik Penjualan 7 Hari Terakhir</h3><div style="height:95px"><canvas id="chartJual"></canvas></div></div></section>
 <section>
-<div>
+<div id="boxGrafik">
   <h4>Penjualan Per Wilayah</h4>
   <div style="text-align:center">
     <div id="valWil" style="font:700 14px system-ui; color:#fff">Rp0</div>
@@ -416,4 +416,22 @@ function gambarGrafikArea(){
   gambarBarManual('chartArea', gArea);
 }
 setTimeout(gambarGrafikArea,800);
+// sembunyiin grafik kalau bukan dashboard
+(function(){
+  let g = document.getElementById('boxGrafik');
+  if(!g) return;
+  function cek(){
+    // cari tombol/menu yang lagi aktif
+    let aktif = document.querySelector('.active, [aria-current="true"]');
+    let teks = (aktif ? aktif.textContent : '').toLowerCase();
+    // kalau teksnya ada dashboard/beranda, tampilin. Kalau enggak, sembunyiin
+    if(teks.includes('dashboard') || teks.includes('beranda') || teks.includes('home')){
+      g.style.display = '';
+    } else if(teks.includes('karyawan') || teks.includes('reseller') || teks.includes('pembelian')){
+      g.style.display = 'none';
+    }
+  }
+  document.addEventListener('click', function(){ setTimeout(cek, 50); });
+  cek();
+})();
 </script></body></html>
