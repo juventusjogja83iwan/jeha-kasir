@@ -367,8 +367,8 @@ function gambarBarManual(id, obj){
   x.textAlign='center';
   entries.forEach((e,i)=>{
     let h=(e[1]/max)*90; // tinggi bar max 90, biar ada ruang atas-bawah
-    let bx=i*bw + bw*0.2;
-    let bw2=bw*0.6;
+    let bx = i*bw + (bw-bw2)/2;
+    let bw2 = Math.min(bw*0.6, 50);
     let by=110-h;
     x.fillStyle='#FFD966';
     x.fillRect(bx, by, bw2, h);
