@@ -323,6 +323,8 @@ function gambarGrafik(){
   if(!c) return;
   c.width=c.offsetWidth||300;
   c.height=90;
+  c.width = c.clientWidth || 350;
+  c.height = 140;
   const x=c.getContext('2d');
   x.clearRect(0,0,c.width,c.height);
   let labels=[]; let data=[];
@@ -355,6 +357,8 @@ setTimeout(gambarGrafik,800);
 function gambarBarManual(id, obj){
   let c=document.getElementById(id);
   if(!c) return;
+  c.width = c.clientWidth || 350;
+  c.height = 140;
   let x=c.getContext('2d');
   x.clearRect(0,0,c.width,c.height);
   let entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
