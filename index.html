@@ -315,7 +315,17 @@ else if(jenis==='laris'){let g={};fj.forEach(j=>j.items.forEach(i=>g[i.nama]=(g[
 else if(jenis==='untung'){let g={};fj.forEach(j=>j.items.forEach(i=>{let unt=(i.free?0:(i.harga-i.hpp)*i.qty);g[i.nama]=(g[i.nama]||0)+unt}));html=tbl(['Barang','Total Laba'],Object.entries(g).sort((a,b)=>b[1]-a[1]).map(e=>`<tr><td>${e[0]}</td><td>${rp(e[1])}</td></tr>`).join(''))}
 else if(jenis==='jual_hari'){let g={};fj.forEach(j=>g[j.tgl]=(g[j.tgl]||0)+j.total);html=tbl(['Tanggal','Total'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${rp(e[1])}</td></tr>`).join(''))}
 else if(jenis==='jual_bulan'){let g={};fj.forEach(j=>{let k=j.tgl.slice(0,7);g[k]=(g[k]||0)+j.total});html=tbl(['Bulan','Total'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${rp(e[1])}</td></tr>`).join(''))}
-else if(jenis==='jual_item'){let g={};fj.forEach(j=>j.items.forEach(i=>{if(i.tipe!=='paket')g[i.nama]=(g[i.nama]||0)+i.qty*i.harga}));html=tbl(['Item Satuan','Omset'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${rp(e[1])}</td></tr>`).join(''))}
+else if(jenis==='jual_item'){
+  let g={};
+  fj.forEach(j=>j.items.forEach(i=>{
+    if(i.tipe!=='paket'){
+      if(!g[i.nama]) g[i.nama]={qty:0,omset:0};
+      g[i.nama].qty+=i.qty;
+      g[i.nama].omset+=i.qty*i.harga;
+    }
+  }));
+  html=tbl(['Item Satuan','Qty Dibeli','Omset'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${e[1].qty}</td><td>${rp(e[1].omset)}</td></tr>`).join(''))
+}
 else if(jenis==='jual_paket'){let g={};fj.forEach(j=>j.items.forEach(i=>{if(i.tipe==='paket'){g[i.nama]=g[i.nama]||{qty:0,omset:0,hpp:0};g[i.nama].qty+=i.qty;g[i.nama].omset+=i.qty*i.harga;g[i.nama].hpp+=i.qty*i.hpp}}));html=tbl(['Nama Paket','Qty','Omset','HPP','Laba'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${e[1].qty}</td><td>${rp(e[1].omset)}</td><td>${rp(e[1].hpp)}</td><td>${rp(e[1].omset-e[1].hpp)}</td></tr>`).join(''))}
 else if(jenis==='jual_satuan_paket'){let s=0,pk=0;fj.forEach(j=>j.items.forEach(i=>{if(i.tipe==='paket')pk+=i.qty*i.harga;else s+=i.qty*i.harga}));html=tbl(['Jenis','Omset'],`<tr><td>Satuan</td><td>${rp(s)}</td></tr><tr><td>Paket</td><td>${rp(pk)}</td></tr><tr><td><b>Total</b></td><td><b>${rp(s+pk)}</b></td></tr>`)}
 else if(jenis==='jual_reseller'){let g={};fj.forEach(j=>{if(j.reseller&&j.reseller!=='Umum'){g[j.reseller]=g[j.reseller]||{trx:0,total:0};g[j.reseller].trx++;g[j.reseller].total+=j.total}});html=tbl(['Reseller','Transaksi','Total Omset'],Object.entries(g).map(e=>`<tr><td>${e[0]}</td><td>${e[1].trx}x</td><td>${rp(e[1].total)}</td></tr>`).join(''))}
