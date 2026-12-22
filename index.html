@@ -357,17 +357,22 @@ setTimeout(gambarGrafik,800);
 function gambarBarManual(id, obj){
   let c=document.getElementById(id);
   if(!c) return;
-  c.width = c.clientWidth || 350;
-  c.height = 100;
+  let dpr = window.devicePixelRatio || 2;
+  let W = c.clientWidth || 350;
+  let H = 100;
+  c.width = W * dpr;
+  c.height = H * dpr;
+  c.style.height = H + 'px';
   let x=c.getContext('2d');
-  x.clearRect(0,0,c.width,c.height);
+  x.scale(dpr, dpr);
+  x.clearRect(0,0,W,H);
   let entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
   if(!entries.length){
     x.fillStyle='#fff'; x.font='9px Arial'; x.textAlign='center';
     x.fillText('Belum ada data', c.width/2, 30); return;
   }
   let max=Math.max(...entries.map(e=>e[1]));
-  let bw=c.width/entries.length;
+  let bw=W/entries.length;
   x.textAlign='center';
   entries.forEach((e,i)=>{
     let h=(e[1]/max)*55;
