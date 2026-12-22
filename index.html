@@ -358,7 +358,7 @@ function gambarBarManual(id, obj){
   const x=c.getContext('2d');
   x.clearRect(0,0,c.width,c.height);
   let entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  if(!entries.length){ x.fillText('Belum ada data',10,20); return; }
+  if(!entries.length){ x.fillStyle='#fff'; x.fillText('Belum ada data',10,20); return; }
   let max=Math.max(...entries.map(e=>e[1]),1);
   let bw=(c.width-20)/entries.length;
   entries.forEach((e,i)=>{
@@ -366,7 +366,7 @@ function gambarBarManual(id, obj){
     let px=10+i*bw;
     x.fillStyle='#4CAF50';
     x.fillRect(px+10, c.height-30-h, bw-20, h);
-    x.fillStyle='#000';
+    x.fillStyle='#fff';
     x.font='11px Arial';
     x.fillText('Rp'+(e[1]/1000).toFixed(0)+'k', px+5, c.height-35-h);
     x.fillText(String(e[0]).slice(0,10), px+5, c.height-12);
