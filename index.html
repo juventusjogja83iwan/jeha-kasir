@@ -405,15 +405,18 @@ function gambarBarManual(id, obj){
 function gambarGrafikArea(){
   let gWil={}, gArea={};
   (DB.jual||[]).forEach(j=>{
-    let p=(DB.pelanggan||[]).find(v=>v.nama===j.pel);
-    let r=(DB.reseller||[]).find(v=>v.nama===j.reseller);
-    let wil=(p&&p.wil)||(r&&r.wil)||'Umum';
-    let area=(p&&p.area)||(r&&r.area)||'Tanpa Area';
+    let namaPel = j.pel || j.pelanggan || j.nama || j.customer || '';
+    let namaRes = j.reseller || j.res || '';
+    let p=(DB.pelanggan||[]).find(v=>v.nama===namaPel);
+    let r=(DB.reseller||[]).find(v=>v.nama===namaRes);
+    let wil=(p&&(p.wilayah||p.wil))||(r&&(r.wilayah||r.wil))||'Umum';
+    let area=(p&&(p.area||p.wilayah2))||(r&&(r.area||r.wilayah2))||'Tanpa Area';
     gWil[wil]=(gWil[wil]||0)+(j.total||0);
     gArea[area]=(gArea[area]||0)+(j.total||0);
   });
   gambarBarManual('chartWil', gWil);
   gambarBarManual('chartArea', gArea);
+}
 }
 setTimeout(gambarGrafikArea,800);
 // sembunyiin grafik kalau bukan dashboard
