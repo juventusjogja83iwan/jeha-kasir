@@ -402,6 +402,7 @@ function gambarBarManual(id, obj){
   if(valEl) valEl.textContent = 'Rp'+Math.round(total/1000)+'k';
   if(listEl) listEl.innerHTML = entries.map(e=>'<div>'+e[0]+' - Rp'+Math.round(e[1]/1000)+'k</div>').join('');
 }
+let chartWilObj=null;
 function gambarGrafikArea(){
   let gWil={};
   (DB.jual||[]).forEach(j=>{
@@ -416,8 +417,8 @@ function gambarGrafikArea(){
   let labWil=sortWil.map(x=>x[0]); let datWil=sortWil.map(x=>x[1]);
   if(!labWil.length){ labWil=['Umum']; datWil=[0]; }
   let c=document.getElementById('chartWil'); if(!c) return;
-  if(chartWil) chartWil.destroy();
-  chartWil=new Chart(c.getContext('2d'),{type:'doughnut',data:{labels:labWil,[STRIPPED]
+  if(chartWilObj) chartWilObj.destroy();
+chartWilObj=new Chart(c.getContext('2d'),{type:'doughnut',data:{labels:labWil,[STRIPPED]
 }
 setTimeout(gambarGrafikArea,800);
 // sembunyiin grafik kalau bukan dashboard
