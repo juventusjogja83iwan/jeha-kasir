@@ -416,9 +416,8 @@ function gambarGrafikArea(){
   });
   let sortWil=Object.entries(gWil).sort((a,b)=>b[1]-a[1]);
   let totWil=Object.values(gWil).reduce((a,b)=>a+b,0);
-  let elVal=document.getElementById('valWil'); if(elVal) elVal.textContent=fmt(totWil);
-  let elList=document.getElementById('listWil');
-  if(elList) elList.innerHTML=sortWil.map(w=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>${w[0]}</span><b>${fmt(w[1])}</b></div>`).join('');
+  let elVal=document.getElementById('valWil'); if(elVal) elVal.textContent='Rp'+totWil.toLocaleString('id-ID');
+  if(elList) elList.innerHTML=sortWil.map(w=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>${w[0]}</span><b>Rp${w[1].toLocaleString('id-ID')}</b></div>`).join('');
   let labWil=sortWil.map(x=>x[0]); let datWil=sortWil.map(x=>x[1]);
   if(!labWil.length){ labWil=['Umum']; datWil=[0]; }
   let c=document.getElementById('chartWil'); if(!c) return;
