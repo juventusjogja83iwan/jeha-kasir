@@ -358,28 +358,28 @@ function gambarBarManual(id, obj){
   let c=document.getElementById(id);
   if(!c) return;
   c.width = c.clientWidth || 350;
-  c.height = 140;
+  c.height = 100;
   let x=c.getContext('2d');
   x.clearRect(0,0,c.width,c.height);
   let entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
   if(!entries.length){
-    x.fillStyle='#fff'; x.font='12px Arial'; x.textAlign='center';
+    x.fillStyle='#fff'; x.font='9px Arial'; x.textAlign='center';
     x.fillText('Belum ada data', c.width/2, 30); return;
   }
   let max=Math.max(...entries.map(e=>e[1]));
   let bw=c.width/entries.length;
   x.textAlign='center';
   entries.forEach((e,i)=>{
-    let h=(e[1]/max)*90;
-    let bw2=Math.min(bw*0.6, 50);
+    let h=(e[1]/max)*55;
+    let bw2=Math.min(bw*0.6, 28);
     let bx=i*bw + (bw-bw2)/2;
-    let by=110-h;
+    let by=75-h;
     x.fillStyle='#FFD966';
     x.fillRect(bx, by, bw2, h);
-    x.fillStyle='#fff'; x.font='bold 12px Arial';
-    x.fillText('Rp'+Math.round(e[1]/1000)+'k', bx+bw2/2, by-8);
-    x.font='11px Arial';
-    x.fillText(e[0], bx+bw2/2, 132);
+    x.fillStyle='#fff'; x.font='bold 9px Arial';
+    x.fillText('Rp'+Math.round(e[1]/1000)+'k', bx+bw2/2, by-6);
+    x.font='9px Arial';
+    x.fillText(e[0], bx+bw2/2, 92);
   });
 }
 function gambarGrafikArea(){
