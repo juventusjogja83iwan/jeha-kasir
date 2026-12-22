@@ -351,8 +351,8 @@ function gambarGrafik(){
   const max=Math.max(...data,1);
   data.forEach((v,i)=>{
     const h=(v/max)*60;
+    const bw = c.width/7-12;
     const bw2 = Math.min(bw * 0.6, 50);
-    const bw=c.width/7-12;
     const px=i*(bw+12)+6;
     x.fillStyle='#d4af37';
     x.fillRect(px+(bw-bw2)/2,80-h,bw2,h);
