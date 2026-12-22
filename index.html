@@ -33,10 +33,20 @@ table th{background:#d4af37 !important;color:#000 !important}
 <nav id="nav"></nav><div class="wrap"><div id="marquee"></div>
 <section id="p-dashboard" class="page"><div class="card"><h3>Dashboard JEHA - Cloud Sync</h3><div class="kpi" id="kpi"></div><p style="font-size:13px;color:#666">Data tersimpan di Firebase, otomatis nyambung ke semua HP & komputer. Kalau kasir input di toko, owner di rumah langsung lihat.</p><div class="flex"><button class="btn" onclick="show('penjualan')">+ Penjualan</button><button class="btn btn2" onclick="show('pembelian')">+ Pembelian</button><button class="btn btnP" onclick="show('hutang')">💳 Bayar Hutang</button><button class="btn btnP" onclick="show('paket')">+ Master Paket</button><button class="btn btn4" onclick="exportData()">Backup</button></div></div><div class="card"><h3>Barang & Paket Terlaris + Top Reseller</h3><div id="topBarang"></div><div id="topReseller" style="margin-top:10px"></div></div><div class="card"><h3>📊 Grafik Penjualan 7 Hari Terakhir</h3><div style="height:95px"><canvas id="chartJual"></canvas></div></div></section>
 <section>
-<div><h4>Penjualan Per Wilayah</h4>
-<canvas id="chartWil" style="width:100%;height:140px"></canvas>
-<h4 style="margin-top:16px">Penjualan Per Area</h4>
-<canvas id="chartArea" style="width:100%;height:140px"></canvas>
+<div>
+  <h4>Penjualan Per Wilayah</h4>
+  <div style="text-align:center">
+    <div id="valWil" style="font:700 14px system-ui; color:#fff">Rp0</div>
+    <canvas id="chartWil" style="width:100%;height:80px"></canvas>
+    <div id="labelWil" style="font:700 14px system-ui; color:#fff">-</div>
+  </div>
+
+  <h4 style="margin-top:16px">Penjualan Per Area</h4>
+  <div style="text-align:center">
+    <div id="valArea" style="font:700 14px system-ui; color:#fff">Rp0</div>
+    <canvas id="chartArea" style="width:100%;height:80px"></canvas>
+    <div id="labelArea" style="font:700 14px system-ui; color:#fff">-</div>
+  </div>
 </div>
 </section>
 <section id="p-karyawan" class="page hide"><div class="card"><h3>Master Karyawan + Atur Hak Akses</h3><div class="row"><div><label>Nama Karyawan</label><input id="k_nama"></div><div><label>Username</label><input id="k_user"></div><div><label>Password</label><input id="k_pass" type="text"></div><div><label>Jabatan</label><select id="k_jab"><option>Admin</option><option>Owner</option><option>Kasir</option><option>Gudang</option><option>Staff</option></select></div></div><label>Hak Akses:</label><div class="chk" id="k_akses"></div><button class="btn btn4" onclick="saveKaryawan()">Simpan Karyawan</button></div><div class="card"><div id="tblKaryawan"></div></div></section>
@@ -357,24 +367,24 @@ setTimeout(gambarGrafik,800);
 function gambarBarManual(id, obj){
   let c=document.getElementById(id);
   if(!c) return;
-  let dpr = window.devicePixelRatio || 2;
+  let dpr = window.devicePixelRatio || 1;
   let W = c.clientWidth || 350;
-  let H = 100;
+  let H = 80;
   c.width = W * dpr;
   c.height = H * dpr;
   c.style.height = H + 'px';
   let x=c.getContext('2d');
   x.scale(dpr, dpr);
-  x.clearRect(0,0,W,H);
   let entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
   if(!entries.length){
-  x.fillStyle='#fff'; x.font='700 14px system-ui, -apple-system, Arial';
-  x.textAlign='center';
-  x.fillText('Belum ada data', W/2, 30); return;
-}
+    let valEl = document.getElementById(id==='chartWil' ? 'valWil' : 'valArea');
+    let labEl = document.getElementById(id==='chartWil' ? 'labelWil' : 'labelArea');
+    if(valEl) valEl.textContent = 'Rp0';
+    if(labEl) labEl.textContent = '-';
+    return;
+  }
   let max=Math.max(...entries.map(e=>e[1]));
   let bw=W/entries.length;
-  x.textAlign='center';
   entries.forEach((e,i)=>{
     let h=(e[1]/max)*55;
     let bw2=Math.min(bw*0.6, 28);
@@ -382,11 +392,11 @@ function gambarBarManual(id, obj){
     let by=75-h;
     x.fillStyle='#FFD966';
     x.fillRect(bx, by, bw2, h);
-    x.fillStyle='#fff'; x.font='700 14px system-ui, -apple-system, Arial';
-    x.fillText('Rp'+Math.round(e[1]/1000)+'k', bx+bw2/2, by-6);
-    x.font='700 14px system-ui, -apple-system, Arial';
-    x.fillText(e[0], bx+bw2/2, 92);
   });
+  let valEl = document.getElementById(id==='chartWil' ? 'valWil' : 'valArea');
+  let labEl = document.getElementById(id==='chartWil' ? 'labelWil' : 'labelArea');
+  if(valEl) valEl.textContent = 'Rp'+Math.round(entries[0][1]/1000)+'k';
+  if(labEl) labEl.textContent = entries[0][0];
 }
 function gambarGrafikArea(){
   let gWil={}, gArea={};
