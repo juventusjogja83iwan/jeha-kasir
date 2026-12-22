@@ -45,7 +45,7 @@ table th{background:#d4af37 !important;color:#000 !important}
   <h4 style="margin-top:16px">Penjualan Per Area</h4>
   <div style="text-align:center">
     <div id="valArea" style="font:700 14px system-ui; color:#fff">Rp0</div>
-    <canvas id="chartArea" style="width:100%;height:80px"></canvas>
+    <canvas id="chartArea" style="width:100%;height:220px;max-height:220px"></canvas>
     <div id="listArea" style="font-size:12px;line-height:1.6;color:#333"></div>
   </div>
 </div>
@@ -432,7 +432,29 @@ chartWilObj=new Chart(c.getContext('2d'),{
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
   });
 }
-setTimeout(gambarGrafikArea,800);
+  function gambarGrafikPerArea(){
+  let gArea={};
+  (DB.jual||[]).forEach(j=>{
+    let p=(DB.pelanggan||[]).find(v=>String(v.nama||'').trim().toLowerCase()===String(j.pel||'').trim().toLowerCase());
+    let ar=(p&&p.area)||'Lainnya';
+    gArea[ar]=(gArea[ar]||0)+(j.total||0);
+  });
+  let sortArea=Object.entries(gArea).sort((a,b)=>b[1]-a[1]);
+  let labArea=sortArea.map(x=>x[0]);
+  let datArea=sortArea.map(x=>x[1]);
+  let totArea=datArea.reduce((a,b)=>a+b,0);
+  let elA=document.getElementById('valArea'); if(elA) elA.textContent='Rp'+totArea.toLocaleString('id-ID');
+  let elL=document.getElementById('listArea');
+  if(elL) elL.innerHTML=sortArea.map(w=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>${w[0]}</span><b>Rp${w[1].toLocaleString('id-ID')}</b></div>`).join('');
+  let c=document.getElementById('chartArea'); if(!c) return;
+  if(window.chartAreaObj) window.chartAreaObj.destroy();
+  window.chartAreaObj=new Chart(c.getContext('2d'),{
+    type:'doughnut',
+    data:{labels:labArea,datasets:[{data:datArea}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
+  });
+}
+setTimeout(()=>{gambarGrafikArea(); gambarGrafikPerArea();},800);
 // sembunyiin grafik kalau bukan dashboard
 (function(){
   let g = document.getElementById('boxGrafik');
