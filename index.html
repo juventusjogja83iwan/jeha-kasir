@@ -132,7 +132,16 @@ function renderBarang(){let q=($('cariBarang').value||'').toLowerCase();let rows
 function hapusBarang(k){if(confirm('Hapus?')){DB.barang=DB.barang.filter(x=>x.kode!==k);save();}}
 function renderPaketForm(){let opts=DB.barang.map(b=>`<option value="${b.kode}">${b.nama} - HPP ${rp(b.beli)} - Stok ${b.stok}</option>`).join('');$('pk_barang').innerHTML=opts;renderKomponen();}
 function addKomponen(){let k=$('pk_barang').value,b=DB.barang.find(x=>x.kode===k);if(!b)return alert('Barang kosong');let q=+($('pk_qty').value||1);let ex=komponen.find(x=>x.kode===k);if(ex)ex.qty+=q;else komponen.push({kode:k,nama:b.nama,qty:q,hpp:b.beli});renderKomponen();}
-function renderKomponen(){let auto=komponen.reduce((a,c)=>a+c.qty*c.hpp,0);if(!komponen.length){$('tblKomponen').innerHTML='';return}if(!$('pk_hpp').value||+$('pk_hpp').value===0)$('pk_hpp').value=auto;$('tblKomponen').innerHTML=`<table><tr><th>Komponen</th><th>Qty</th><th>HPP Satuan</th><th>Sub HPP</th><th></th></tr>${komponen.map((c,i)=>`<tr><td>${c.nama}</td><td><input type="number" value="${c.qty}" onchange="komponen[${i}].qty=+this.value;renderKomponen()" style="width:70px"></td><td>${rp(c.hpp)}</td><td>${rp(c.qty*c.hpp)}</td><td><button onclick="komponen.splice(${i},1);renderKomponen()">X</button></td></tr>`).join('')}</table><p>HPP Otomatis: <b>${rp(auto)}</b> - Bisa diedit manual.</p>`;}
+function renderKomponen(){
+  let auto=komponen.reduce((a,c)=>a+c.qty*c.hpp,0);
+  if(!komponen.length){
+    $('tblKomponen').innerHTML='';
+    $('pk_hpp').value='';
+    return;
+  }
+  $('pk_hpp').value=auto;
+  $('tblKomponen').innerHTML=`<table><tr><th>Komponen</th><th>Qty</th><th>HPP Satuan</th><th>Sub HPP</th><th></th></tr>${komponen.map((c,i)=>`<tr><td>${c.nama}</td><td><input type="number" value="${c.qty}" onchange="komponen[${i}].qty=+this.value;renderKomponen()" style="width:70px"></td><td>${rp(c.hpp)}</td><td>${rp(c.qty*c.hpp)}</td><td><button onclick="komponen.splice(${i},1);renderKomponen()">X</button></td></tr>`).join('')}</table><p>HPP Otomatis: <b>${rp(auto)}</b> - Bisa diedit manual.</p>`;
+}
 function savePaket(){let nama=$('pk_nama').value;if(!nama)return alert('Nama paket wajib');if(!komponen.length)return alert('Komponen kosong');let hpp=+($('pk_hpp').value||komponen.reduce((a,c)=>a+c.qty*c.hpp,0));let p={nama,kat:$('pk_kat').value||'Paket',komponen:JSON.parse(JSON.stringify(komponen)),hpp,jual:+($('pk_jual').value||0)};if(editPaket){let i=DB.paket.findIndex(x=>x.nama===editPaket);DB.paket[i]=p;editPaket=null}else{if(DB.paket.find(x=>x.nama===nama))return alert('Nama paket sudah ada');DB.paket.push(p);}save();resetPaket();alert('Paket tersimpan!')}
 function resetPaket(){komponen=[];$('pk_nama').value='';$('pk_kat').value='';$('pk_jual').value='';$('pk_hpp').value='';editPaket=null;renderPaketForm();}
 function editHPPPaket(i){
