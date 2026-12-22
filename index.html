@@ -420,18 +420,16 @@ setTimeout(gambarGrafikArea,800);
 (function(){
   let g = document.getElementById('boxGrafik');
   if(!g) return;
-  function cek(){
-    // cari tombol/menu yang lagi aktif
-    let aktif = document.querySelector('.active, [aria-current="true"]');
-    let teks = (aktif ? aktif.textContent : '').toLowerCase();
-    // kalau teksnya ada dashboard/beranda, tampilin. Kalau enggak, sembunyiin
-    if(teks.includes('dashboard') || teks.includes('beranda') || teks.includes('home')){
-      g.style.display = '';
-    } else if(teks.includes('karyawan') || teks.includes('reseller') || teks.includes('pembelian')){
+  document.addEventListener('click', function(e){
+    let t = e.target.closest('button, a, [onclick], li');
+    if(!t) return;
+    let teks = (t.textContent||'').toLowerCase();
+    if(teks.includes('karyawan') || teks.includes('reseller') || teks.includes('pembelian') || teks.includes('stok') || teks.includes('laporan')){
       g.style.display = 'none';
     }
-  }
-  document.addEventListener('click', function(){ setTimeout(cek, 50); });
-  cek();
+    if(teks.includes('dashboard') || teks.includes('beranda') || teks.includes('home') || teks.includes('kasir')){
+      g.style.display = '';
+    }
+  });
 })();
 </script></body></html>
