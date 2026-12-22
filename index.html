@@ -445,7 +445,7 @@ chartWilObj=new Chart(c.getContext('2d'),{
   let totArea=datArea.reduce((a,b)=>a+b,0);
   let elA=document.getElementById('valArea'); if(elA) elA.textContent='Rp'+totArea.toLocaleString('id-ID');
   let elL=document.getElementById('listArea');
-  if(elL) elL.innerHTML=sortArea.map(w=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>${w[0]}</span><b>Rp${w[1].toLocaleString('id-ID')}</b></div>`).join('');
+  if(elL) elL.innerHTML=sortArea.map(w=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333;color:#fff"><span>${w[0]}</span><b>Rp${w[1].toLocaleString('id-ID')}</b></div>`).join('');
   let c=document.getElementById('chartArea'); if(!c) return;
   if(window.chartAreaObj) window.chartAreaObj.destroy();
   window.chartAreaObj=new Chart(c.getContext('2d'),{
