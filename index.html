@@ -366,16 +366,14 @@ function gambarBarManual(id, obj){
   let bw=c.width/entries.length;
   x.textAlign='center';
   entries.forEach((e,i)=>{
-    let h=(e[1]/max)*90; // tinggi bar max 90, biar ada ruang atas-bawah
-    let bx = i*bw + (bw-bw2)/2;
-    let bw2 = Math.min(bw*0.6, 50);
+    let h=(e[1]/max)*90;
+    let bw2=Math.min(bw*0.6, 50);
+    let bx=i*bw + (bw-bw2)/2;
     let by=110-h;
     x.fillStyle='#FFD966';
     x.fillRect(bx, by, bw2, h);
-    // nilai di atas bar
     x.fillStyle='#fff'; x.font='bold 12px Arial';
     x.fillText('Rp'+Math.round(e[1]/1000)+'k', bx+bw2/2, by-8);
-    // nama di bawah bar
     x.font='11px Arial';
     x.fillText(e[0], bx+bw2/2, 132);
   });
