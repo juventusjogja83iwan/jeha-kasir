@@ -417,7 +417,7 @@ function gambarGrafikArea(){
   if(!labWil.length){ labWil=['Umum']; datWil=[0]; }
   let c=document.getElementById('chartWil'); if(!c) return;
   if(chartWil) chartWil.destroy();
-  chartWil=new Chart(c.getContext('2d'),{type:'doughnut',data:{labels:labWil,datasets:[{data:datWil,backgroundColor:['#2563eb','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4','#ec4899']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){ return ' '+c.label+': '+fmt(c.parsed); }}} }});
+  chartWil=new Chart(c.getContext('2d'),{type:'doughnut',data:{labels:labWil,datasets:[{data:datWil,backgroundColor:['#2563eb','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4','#ec4899']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){ return ' '+c.label+': '+fmt(c.parsed); }}}}}} );
 }
 setTimeout(gambarGrafikArea,800);
 // sembunyiin grafik kalau bukan dashboard
