@@ -76,7 +76,7 @@ const firebaseConfig = {
 // ============================================
 let db=null,cloudOn=false,cloudTimer=null;
 try{ firebase.initializeApp(firebaseConfig); db=firebase.firestore(); cloudOn=true; }catch(e){ console.log("Firebase belum disetting",e); document.getElementById('syncStatus').innerText="⚠️ Config Firebase belum diganti - masih mode lokal"; document.getElementById('syncStatus').style.background="#fef3c7"; }
-let cloudReady=false; let DB=JSON.parse(localStorage.getItem('JEHA_DB_V5')||'{}');DB.barang=DB.barang||[];DB.paket=DB.paket||[];DB.pelanggan=DB.pelanggan||[];DB.jual=DB.jual||[];DB.beli=DB.beli||[];DB.jurnal=DB.jurnal||[];DB.supplier=DB.supplier||[];DB.karyawan=DB.karyawan||[{nama:'Admin JEHA',user:'admin',pass:'admin123',jab:'Admin',akses:['dashboard','karyawan','reseller','master','paket','pelanggan','stok','penjualan','pembelian','jurnal','laporan']}];DB.reseller=DB.reseller||[];
+let cloudReady=false; let DB=JSON.parse(localStorage.getItem('JEHA_DB_V5')||'{}');DB.barang=DB.barang||[];DB.paket=DB.paket||[];DB.pelanggan=DB.pelanggan||[];DB.jual=DB.jual||[];DB.beli=DB.beli||[];DB.jurnal=DB.jurnal||[];DB.kasBank=DB.kasBank||[{id:'KAS',nama:'Kas Tunai',saldoAwal:0},{id:'BCA',nama:'Bank BCA',saldoAwal:0}];DB.supplier=DB.supplier||[];DB.karyawan=DB.karyawan||[{nama:'Admin JEHA',user:'admin',pass:'admin123',jab:'Admin',akses:['dashboard','karyawan','reseller','master','paket','pelanggan','stok','penjualan','pembelian','jurnal','laporan']}];DB.reseller=DB.reseller||[];DB.karyawan.forEach(k=>{if(k.akses&&k.akses.includes('jurnal')&&!k.akses.includes('kasbank'))k.akses.push('kasbank')});
 let jualItems=[],beliItems=[],komponen=[],editKode=null,editBeliIdx=null,editPaket=null,editKaryawan=null,editReseller=null,currentUser=null,isRemoteUpdate=false;
 const $=id=>document.getElementById(id);const rp=n=>'Rp '+(+n||0).toLocaleString('id-ID');
 function save(){ localStorage.setItem('JEHA_DB_V5',JSON.stringify(DB)); if(cloudOn&&db&&cloudReady){ clearTimeout(cloudTimer); cloudTimer=setTimeout(()=>{ db.collection('jeha').doc('main').set({data:JSON.stringify(DB),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{let s=$('syncStatus2');if(s)s.innerText='☁️ Tersimpan di Cloud ✓';}).catch(e=>console.log(e)); },800); } renderAll(); }
@@ -99,7 +99,7 @@ function listenCloud(){
     cloudReady=true;
   });
 }
-const pages=['dashboard','karyawan','reseller','master','paket','pelanggan','stok','penjualan','pembelian','hutang','jurnal','laporan'];
+const pages=['dashboard','karyawan','reseller','master','paket','pelanggan','stok','penjualan','pembelian','hutang','jurnal','kasbank','laporan'];
   function applyPermissions(){
 let r=(currentUser&&currentUser.jab||'').toLowerCase();
 let btnStok=document.querySelector('button[onclick="adjustStok()"]');
