@@ -732,4 +732,47 @@ renderLaporan = function(){
   }
 })();
 </script>
+  <script>
+// ===== FILTER KATEGORI STOK JEHA v2 =====
+(function(){
+  function katDari(nama){
+    let b = DB.barang.find(x=>x.nama===nama);
+    return b ? (b.kat || '-') : '-';
+  }
+  function pasangFilter(){
+    let sel = document.getElementById('lap_jenis');
+    let isi = document.getElementById('isiLaporan');
+    if(!sel || !isi) return;
+    let teks = sel.options[sel.selectedIndex].text;
+    let lama = document.getElementById('katFilterBox');
+    if(teks.indexOf('Stok Barang')===-1){ if(lama) lama.remove(); return; }
+    if(lama) return;
+    let daftar = [...new Set(DB.barang.map(b=>b.kat||'-'))].sort();
+    let box = document.createElement('div');
+    box.id = 'katFilterBox';
+    box.innerHTML = '<label>Kategori: </label><select id="katFilter">'+
+      '<option value="SEMUA">Semua Kategori</option>'+
+      daftar.map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select>';
+    isi.parentNode.insertBefore(box, isi);
+    document.getElementById('katFilter').onchange = terapkan;
+  }
+  function terapkan(){
+    let pilih = document.getElementById('katFilter').value;
+    let rows = document.querySelectorAll('#isiLaporan table tr');
+    let total = 0;
+    rows.forEach((tr,i)=>{
+      if(i===0) return;
+      let nama = tr.cells[0].innerText.trim();
+      if(nama.indexOf('TOTAL')===0){ tr.dataset.totalRow = 1; return; }
+      let cocok = pilih==='SEMUA' || katDari(nama)===pilih;
+      tr.style.display = cocok ? '' : 'none';
+      if(cocok) total += parseInt(tr.cells[3].innerText.replace(/[^0-9]/g,'')) || 0;
+    });
+    rows.forEach(tr=>{
+      if(tr.dataset.totalRow) tr.cells[tr.cells.length-1].innerHTML = '<b>'+rp(total)+'</b>';
+    });
+  }
+  setInterval(pasangFilter, 500);
+})();
+</script>
 </body></html>
