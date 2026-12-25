@@ -640,4 +640,69 @@ renderLaporan = function(){
   pasangTombol();
 })();
 </script>
+  <script>
+// ===== KARTU STOK JEHA =====
+let renderLaporanSebelumKS = renderLaporan;
+renderLaporan = function(){
+  if($('lap_jenis').value!=='kartu_stok'){ renderLaporanSebelumKS(); return; }
+  let dari=$('lap_dari').value, sampai=$('lap_sampai').value;
+  let kode = window.ksBarang || (DB.barang[0] && DB.barang[0].kode) || '';
+  let brg = DB.barang.find(b=>b.kode===kode);
+  let opsi = DB.barang.map(b=>'<option value="'+b.kode+'"'+(b.kode===kode?' selected':'')+'>'+b.nama+' (stok '+b.stok+')</option>').join('');
+  let mutasi=[];
+  (DB.beli||[]).forEach(x=>(x.items||[]).forEach(it=>{
+    if(it.kode===kode) mutasi.push({tgl:x.tgl,jenis:'Pembelian',ref:x.no||'-',ket:x.sup||'-',masuk:it.qty,keluar:0,urut:1});
+  }));
+  (DB.jual||[]).forEach(j=>{
+    (j.items||[]).forEach(it=>{
+      if(it.tipe==='paket'){
+        (it.komponen||[]).forEach(c=>{
+          if(c.kode===kode) mutasi.push({tgl:j.tgl,jenis:'Penjualan Paket',ref:j.no,ket:j.pel+' - '+it.nama,masuk:0,keluar:c.qty*it.qty,urut:2});
+        });
+      } else if(it.kode===kode || (brg && it.nama===brg.nama)){
+        mutasi.push({tgl:j.tgl,jenis:'Penjualan',ref:j.no,ket:j.pel,masuk:0,keluar:it.qty,urut:2});
+      }
+    });
+    if(j.status==='Retur'){
+      (j.items||[]).forEach(it=>{
+        if(it.tipe!=='paket' && (it.kode===kode || (brg && it.nama===brg.nama)))
+          mutasi.push({tgl:j.tglRetur||j.tgl,jenis:'Retur Penjualan',ref:j.no,ket:j.pel+(j.alasanRetur?' - '+j.alasanRetur:''),masuk:it.qty,keluar:0,urut:3});
+      });
+    }
+  });
+  (DB.tukar||[]).forEach(t=>(t.items||[]).forEach(x=>{
+    if(brg && x.lama===brg.nama) mutasi.push({tgl:t.tgl,jenis:'Tukar Masuk',ref:t.no,ket:t.pel,masuk:x.qtyLama,keluar:0,urut:3});
+    if(brg && x.baru===brg.nama) mutasi.push({tgl:t.tgl,jenis:'Tukar Keluar',ref:t.no,ket:t.pel,masuk:0,keluar:x.qtyBaru,urut:3});
+  }));
+  mutasi.sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:a.urut-b.urut);
+  let saldoMutasi = mutasi.reduce((a,m)=>a+m.masuk-m.keluar,0);
+  let selisihManual = brg ? (brg.stok - saldoMutasi) : 0;
+  let saldo = selisihManual;
+  let rows='';
+  if(selisihManual!==0 && (!dari || true)){
+    rows += '<tr><td>-</td><td>Stok Awal / Penyesuaian Manual</td><td>-</td><td>Tidak tercatat di transaksi</td><td>'+(selisihManual>0?selisihManual:'-')+'</td><td>'+(selisihManual<0?-selisihManual:'-')+'</td><td>'+saldo+'</td></tr>';
+  }
+  let totMasuk=0, totKeluar=0;
+  mutasi.forEach(m=>{
+    saldo += m.masuk - m.keluar;
+    if(dari && m.tgl<dari) return;
+    if(sampai && m.tgl>sampai) return;
+    totMasuk+=m.masuk; totKeluar+=m.keluar;
+    rows += '<tr><td>'+m.tgl+'</td><td>'+m.jenis+'</td><td>'+m.ref+'</td><td>'+m.ket+'</td><td>'+(m.masuk||'-')+'</td><td>'+(m.keluar||'-')+'</td><td>'+saldo+'</td></tr>';
+  });
+  $('isiLaporan').innerHTML =
+    '<h4>Kartu Stok</h4>'+
+    '<select onchange="window.ksBarang=this.value;renderLaporan()" style="margin-bottom:10px">'+opsi+'</select>'+
+    (brg ? '<p><b>'+brg.nama+'</b> - Stok master: <b>'+brg.stok+' '+(brg.sat||'')+'</b></p>' : '<p>Belum ada barang</p>')+
+    '<table><tr><th>Tgl</th><th>Jenis</th><th>No Ref</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Saldo</th></tr>'+
+    (rows || '<tr><td colspan=7>Belum ada mutasi</td></tr>')+
+    '<tr><td colspan=4><b>TOTAL PERIODE</b></td><td><b>'+totMasuk+'</b></td><td><b>'+totKeluar+'</b></td><td><b>'+(brg?brg.stok:0)+'</b></td></tr></table>';
+};
+(function(){
+  let sel=$('lap_jenis');
+  if(sel && !sel.querySelector('option[value="kartu_stok"]')){
+    let o=document.createElement('option'); o.value='kartu_stok'; o.textContent='Kartu Stok Per Barang'; sel.appendChild(o);
+  }
+})();
+</script>
 </body></html>
