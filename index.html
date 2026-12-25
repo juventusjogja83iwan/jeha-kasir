@@ -533,4 +533,111 @@ setTimeout(()=>{gambarGrafikArea(); gambarGrafikPerArea();},800);
     }
   });
 })();
-</script></body></html>
+</script>
+  <script>
+// ===== TUKAR BARANG JEHA =====
+DB.tukar = DB.tukar || [];
+function tukarJual(i){
+  if(!isAdmin){alert('Hanya Admin yang bisa Tukar!');return;}
+  DB.tukar = DB.tukar || [];
+  let j = DB.jual[i]; if(!j) return;
+  if(j.status==='Retur'){alert('Transaksi sudah diretur, tidak bisa ditukar!');return;}
+  let sudah = {};
+  DB.tukar.filter(t=>t.no===j.no).forEach(t=>t.items.forEach(x=>{sudah[x.idx]=(sudah[x.idx]||0)+x.qtyLama;}));
+  let daftar = [];
+  while(true){
+    let sisaItem = j.items.map((it,idx)=>({it,idx,sisa:it.qty-(sudah[idx]||0)})).filter(x=>x.sisa>0);
+    if(!sisaItem.length){alert('Semua item sudah ditukar.');break;}
+    let pilih = prompt('TUKAR '+j.no+' - '+j.pel+'\nPilih item yang dikembalikan:\n'+
+      sisaItem.map((x,n)=>(n+1)+'. '+x.it.nama+' x'+x.sisa+' @ '+rp(x.it.harga)).join('\n')+
+      '\n\nKetik nomornya:');
+    if(pilih===null) break;
+    let s = sisaItem[+pilih-1]; if(!s){alert('Nomor salah');continue;}
+    let qtyLama = +prompt('Qty '+s.it.nama+' yang dikembalikan (maks '+s.sisa+'):', s.sisa);
+    if(!qtyLama || qtyLama<1 || qtyLama>s.sisa){alert('Qty tidak valid');continue;}
+    let kata = prompt('Cari barang pengganti, ketik sebagian namanya:');
+    if(kata===null) break;
+    let cocok = DB.barang.filter(b=>b.nama.toLowerCase().includes(kata.toLowerCase()));
+    if(!cocok.length){alert('Barang tidak ditemukan');continue;}
+    let pilih2 = prompt('Pilih barang pengganti:\n'+
+      cocok.map((b,n)=>(n+1)+'. '+b.nama+' stok '+b.stok+' @ '+rp(b.jual)).join('\n')+
+      '\n\nKetik nomornya:');
+    if(pilih2===null) break;
+    let b = cocok[+pilih2-1]; if(!b){alert('Nomor salah');continue;}
+    let qtyBaru = +prompt('Qty '+b.nama+' pengganti:', qtyLama);
+    if(!qtyBaru || qtyBaru<1){alert('Qty tidak valid');continue;}
+    let stokTersedia = b.stok + (b.nama===s.it.nama ? qtyLama : 0)
+      - daftar.filter(d=>d.baru===b.nama).reduce((a,d)=>a+d.qtyBaru,0)
+      + daftar.filter(d=>d.lama===b.nama).reduce((a,d)=>a+d.qtyLama,0);
+    if(qtyBaru>stokTersedia){alert('Stok '+b.nama+' tidak cukup, tersedia '+stokTersedia);continue;}
+    let hargaBaru = +prompt('Harga pengganti per pcs:', b.jual);
+    if(isNaN(hargaBaru) || hargaBaru<0){alert('Harga tidak valid');continue;}
+    let selisih = qtyBaru*hargaBaru - qtyLama*s.it.harga;
+    daftar.push({idx:s.idx,lama:s.it.nama,qtyLama:qtyLama,hargaLama:s.it.harga,
+      baru:b.nama,qtyBaru:qtyBaru,hargaBaru:hargaBaru,selisih:selisih});
+    sudah[s.idx]=(sudah[s.idx]||0)+qtyLama;
+    if(!confirm('Selisih item ini: '+(selisih>0?'tambah bayar '+rp(selisih):selisih<0?'uang kembali '+rp(-selisih):'pas, tidak ada selisih')+'\n\nTukar item lain lagi?')) break;
+  }
+  if(!daftar.length) return;
+  let totalSelisih = daftar.reduce((a,d)=>a+d.selisih,0);
+  let akunList = (DB.kasBank||[]).map(k=>k.nama);
+  if(!akunList.length) akunList=['Kas Tunai'];
+  let pilihAkun = prompt('Selisih total: '+(totalSelisih>0?'pelanggan nambah '+rp(totalSelisih):totalSelisih<0?'uang kembali '+rp(-totalSelisih):'pas')+
+    '\n\nUangnya lewat akun mana?\n'+akunList.map((a,n)=>(n+1)+'. '+a).join('\n')+'\n\nKetik nomornya:','1');
+  if(pilihAkun===null) return;
+  let akun = akunList[+pilihAkun-1] || akunList[0];
+  if(!confirm('Simpan tukar barang ini?\nKas '+akun+' hari ini '+(totalSelisih>=0?'nambah ':'kurang ')+rp(Math.abs(totalSelisih))+'. Transaksi awal tidak berubah.')) return;
+  daftar.forEach(d=>{
+    let lama = DB.barang.find(x=>x.nama===d.lama); if(lama) lama.stok += d.qtyLama;
+    let baru = DB.barang.find(x=>x.nama===d.baru); if(baru) baru.stok -= d.qtyBaru;
+  });
+  DB.tukar.push({tgl:tglLokal(),no:j.no,pel:j.pel,akun:akun,items:daftar,
+    selisih:totalSelisih,kasir:(currentUser&&currentUser.nama)||'-'});
+  save(); renderAll();
+  alert('Tukar berhasil! Kas '+akun+' '+(totalSelisih>=0?'nambah ':'kurang ')+rp(Math.abs(totalSelisih)));
+}
+// kas: selisih tukar masuk saldo akun di tanggal tukar
+let saldoAkunAsli = saldoAkun;
+saldoAkun = function(nama){
+  let s = saldoAkunAsli(nama);
+  (DB.tukar||[]).forEach(t=>{ if((t.akun||'Kas Tunai').toUpperCase()===nama.toUpperCase()) s += t.selisih||0; });
+  return s;
+};
+// laporan tukar
+let renderLaporanAsli = renderLaporan;
+renderLaporan = function(){
+  if($('lap_jenis').value!=='tukar'){ renderLaporanAsli(); return; }
+  let dari=$('lap_dari').value, sampai=$('lap_sampai').value;
+  let r=(DB.tukar||[]).filter(t=>(!dari||t.tgl>=dari)&&(!sampai||t.tgl<=sampai));
+  let total=r.reduce((a,t)=>a+(t.selisih||0),0);
+  $('isiLaporan').innerHTML = '<h4>Tukar Barang ('+r.length+')</h4><table><tr><th>Tgl Tukar</th><th>No</th><th>Pelanggan</th><th>Barang Lama</th><th>Pengganti</th><th>Akun</th><th>Selisih Kas</th></tr>'+
+    r.map(t=>'<tr><td>'+t.tgl+'</td><td>'+t.no+'</td><td>'+t.pel+'</td><td>'+
+      t.items.map(x=>x.lama+' x'+x.qtyLama).join('<br>')+'</td><td>'+
+      t.items.map(x=>x.baru+' x'+x.qtyBaru).join('<br>')+'</td><td>'+(t.akun||'-')+'</td><td>'+
+      (t.selisih>=0?'+':'-')+rp(Math.abs(t.selisih))+'</td></tr>').join('')+
+    '<tr><td colspan=6><b>TOTAL SELISIH KAS</b></td><td><b>'+(total>=0?'+':'-')+rp(Math.abs(total))+'</b></td></tr></table>';
+};
+// opsi laporan + tombol Tukar di samping Retur
+(function(){
+  let sel=$('lap_jenis');
+  if(sel && !sel.querySelector('option[value="tukar"]')){
+    let o=document.createElement('option'); o.value='tukar'; o.textContent='Laporan Tukar Barang'; sel.appendChild(o);
+  }
+  function pasangTombol(){
+    document.querySelectorAll('button').forEach(btn=>{
+      let oc=btn.getAttribute('onclick')||'';
+      if(oc.indexOf('returJual(')===0 && !btn.dataset.tukarPasang){
+        btn.dataset.tukarPasang='1';
+        let idx=oc.match(/\d+/)[0];
+        let b=document.createElement('button');
+        b.textContent='Tukar'; b.setAttribute('onclick','tukarJual('+idx+')');
+        btn.parentNode.insertBefore(b,btn);
+        btn.parentNode.insertBefore(document.createTextNode(' '),btn);
+      }
+    });
+  }
+  new MutationObserver(pasangTombol).observe(document.body,{childList:true,subtree:true});
+  pasangTombol();
+})();
+</script>
+</body></html>
