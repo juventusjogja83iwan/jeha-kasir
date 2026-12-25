@@ -705,4 +705,31 @@ renderLaporan = function(){
   }
 })();
 </script>
+  <script>
+// ===== UKURAN KERTAS LAPORAN JEHA =====
+(function(){
+  let style = document.createElement('style');
+  style.id = 'ukuranKertasStyle';
+  document.head.appendChild(style);
+  window.setUkuranKertas = function(v){
+    localStorage.setItem('ukuranKertas', v);
+    style.textContent = '@media print{ @page{ size:' +
+      (v==='F4' ? '330mm 215mm' : 'A4 landscape') +
+      '; margin:10mm; } }';
+  };
+  let sel = $('lap_jenis');
+  if(sel && !$('lap_kertas')){
+    let label = document.createElement('label');
+    label.textContent = ' Kertas: ';
+    let pilih = document.createElement('select');
+    pilih.id = 'lap_kertas';
+    pilih.innerHTML = '<option value="A4">A4</option><option value="F4">F4</option>';
+    pilih.value = localStorage.getItem('ukuranKertas') || 'A4';
+    pilih.onchange = function(){ setUkuranKertas(this.value); };
+    sel.parentNode.insertBefore(label, sel.nextSibling);
+    sel.parentNode.insertBefore(pilih, label.nextSibling);
+    setUkuranKertas(pilih.value);
+  }
+})();
+</script>
 </body></html>
