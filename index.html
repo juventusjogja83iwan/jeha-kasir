@@ -90,7 +90,7 @@ function listenCloud(){
       DB.karyawan=DB.karyawan||[];
       localStorage.setItem('JEHA_DB_V5',JSON.stringify(DB));
       cloudReady=true;
-      let su=localStorage.getItem('JEHA_USER');if(su&&!currentUser){let k=DB.karyawan.find(x=>x.user===su);if(k){$('lg_user').value=su;$('lg_pass').value=k.pass;doLogin();}}
+      let su=sessionStorage.getItem('JEHA_USER');if(su&&!currentUser){let k=DB.karyawan.find(x=>x.user===su);if(k){$('lg_user').value=su;$('lg_pass').value=k.pass;doLogin();}}
       renderAll();
       let s=$('syncStatus'); if(s) s.innerText='☁️ Tersambung ke Cloud ✓';
     }catch(e){}
@@ -109,8 +109,8 @@ if(btnStok){let c=btnStok.closest('.card');if(c)c.style.display=(r==='admin'||r=
 if(btnJual){let c2=btnJual.closest('.card');if(c2)c2.style.display=(r==='gudang')?'none':'';}
 [...document.querySelectorAll('button')].filter(b=>['Simpan Surat Jalan','Cetak Surat Jalan'].includes(b.textContent.trim())).forEach(b=>b.style.display=(r==='admin')?'':'none');
 }
-function doLogin(){let u=$('lg_user').value.trim();if(cloudOn&&!cloudReady){ $('lg_err').innerText='⏳ Lagi download data dari Cloud... tunggu 3 detik lalu klik LOGIN lagi'; return; }let p=$('lg_pass').value;let f=DB.karyawan.find(k=>k.user===u&&k.pass===p);if(!f){$('lg_err').innerText='Username / Password salah!';return}currentUser=f;localStorage.setItem('JEHA_USER',u);isAdmin = (f.jab||'').toLowerCase() === 'admin';$('loginPage').classList.add('hide');$('app').classList.remove('hide');$('curUser').innerText=f.nama;$('curRole').innerText=f.jab;if(!DB.kasBank)DB.kasBank=[];if(f.akses&&f.akses.includes('jurnal')&&!f.akses.includes('kasbank'))f.akses.push('kasbank');buildNav();applyPermissions();renderAll();show('dashboard');}
-function doLogout(){currentUser=null;localStorage.removeItem('JEHA_USER');$('loginPage').classList.remove('hide');$('app').classList.add('hide');}
+function doLogin(){let u=$('lg_user').value.trim();if(cloudOn&&!cloudReady){ $('lg_err').innerText='⏳ Lagi download data dari Cloud... tunggu 3 detik lalu klik LOGIN lagi'; return; }let p=$('lg_pass').value;let f=DB.karyawan.find(k=>k.user===u&&k.pass===p);if(!f){$('lg_err').innerText='Username / Password salah!';return}currentUser=f;sessionStorage.setItem('JEHA_USER',u);isAdmin = (f.jab||'').toLowerCase() === 'admin';$('loginPage').classList.add('hide');$('app').classList.remove('hide');$('curUser').innerText=f.nama;$('curRole').innerText=f.jab;if(!DB.kasBank)DB.kasBank=[];if(f.akses&&f.akses.includes('jurnal')&&!f.akses.includes('kasbank'))f.akses.push('kasbank');buildNav();applyPermissions();renderAll();show('dashboard');}
+function doLogout(){currentUser=null;sessionStorage.removeItem('JEHA_USER');$('loginPage').classList.remove('hide');$('app').classList.add('hide');}
 function buildNav(){let allowed=currentUser?currentUser.akses:pages;$('nav').innerHTML=pages.filter(p=>allowed.includes(p)).map(p=>`<button onclick="show('${p}')">${p.toUpperCase()}</button>`).join('')+(isAdmin?`<button onclick="exportData()">BACKUP</button>`:'');}
 function can(p){if(p=='hutang') return currentUser&&currentUser.akses.includes('pembelian'); return currentUser&&currentUser.akses.includes(p)}
 function show(p){if(!can(p)){alert('Akses ditolak!');return}pages.forEach(x=>{let el=$('p-'+x);if(el)el.classList.toggle('hide',x!==p)});document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase()===p));if(p==='penjualan')initJual();if(p==='pembelian')initBeli();if(p==='hutang')renderHutang();if(p==='stok')renderStok();if(p==='paket')renderPaket();if(p==='karyawan')renderKaryawan();if(p==='reseller')renderReseller();if(p==='laporan')renderLaporan();renderAll();}
