@@ -148,8 +148,8 @@ function renderKomponen(){
     $('pk_jual').value='';
     return;
   }
-  $('pk_hpp').value=auto;
-  $('pk_jual').value=autoJual;
+  if(document.activeElement!==$('pk_hpp'))$('pk_hpp').value=auto;
+  if(document.activeElement!==$('pk_jual'))$('pk_jual').value=autoJual;
   $('tblKomponen').innerHTML=`<table><tr><th>Komponen</th><th>Qty</th><th>HPP Satuan</th><th>Harga Jual</th><th>Tetap</th><th>Sub HPP</th><th>Sub Jual</th><th>Laba/pcs</th><th></th></tr>${komponen.map((c,i)=>`<tr><td>${c.nama}</td><td><input type="number" value="${c.qty}" onchange="komponen[${i}].qty=+this.value;renderKomponen()" style="width:70px"></td><td>${rp(c.hpp)}</td><td><input type="number" value="${c.jual}" onchange="komponen[${i}].jual=+this.value;renderKomponen()" style="width:110px"></td><td><input type="checkbox" ${c.tetap?'checked':''} onchange="komponen[${i}].tetap=this.checked"></td><td>${rp(c.qty*c.hpp)}</td><td>${rp(c.qty*c.jual)}</td><td>${rp(c.jual-c.hpp)}</td><td><button onclick="komponen.splice(${i},1);renderKomponen()">X</button></td></tr>`).join('')}</table><p>HPP Otomatis: <b>${rp(auto)}</b> | Harga Jual Otomatis: <b>${rp(autoJual)}</b> | Laba: <b>${rp(autoJual-auto)}</b></p>`;
 }
 function bagiHargaPaket(){
