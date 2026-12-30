@@ -126,7 +126,7 @@ function doLogin(){
       lanjutLogin(u,p);
     },300);
   })
-  .catch(e=>{ $('lg_err').innerText='Username / Password salah!'; });
+  .catch(e=>{ $('lg_err').innerText=e.code+' - '+e.message; });
 }
 function lanjutLogin(u,p){
   let f=DB.karyawan.find(k=>k.user===u&&k.pass===p);
