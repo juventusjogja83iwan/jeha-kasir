@@ -2,9 +2,10 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>JEHA V5 - Cloud Firebase</title>
+<title>JEHA V5 - Cloud Firebase</title
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <style>/* === JEHA BLACK GOLD === */
 body{background:#0f0f0f !important;color:#fff !important}
 header, .topbar{background:#000 !important;border-bottom:3px solid #d4af37 !important}
@@ -109,7 +110,35 @@ if(btnStok){let c=btnStok.closest('.card');if(c)c.style.display=(r==='admin'||r=
 if(btnJual){let c2=btnJual.closest('.card');if(c2)c2.style.display=(r==='gudang')?'none':'';}
 [...document.querySelectorAll('button')].filter(b=>['Simpan Surat Jalan','Cetak Surat Jalan'].includes(b.textContent.trim())).forEach(b=>b.style.display=(r==='admin')?'':'none');
 }
-function doLogin(){let u=$('lg_user').value.trim();if(cloudOn&&!cloudReady){ $('lg_err').innerText='⏳ Lagi download data dari Cloud... tunggu 3 detik lalu klik LOGIN lagi'; return; }let p=$('lg_pass').value;let f=DB.karyawan.find(k=>k.user===u&&k.pass===p);if(!f){$('lg_err').innerText='Username / Password salah!';return}currentUser=f;sessionStorage.setItem('JEHA_USER',u);isAdmin = (f.jab||'').toLowerCase() === 'admin';$('loginPage').classList.add('hide');$('app').classList.remove('hide');$('curUser').innerText=f.nama;$('curRole').innerText=f.jab;if(!DB.kasBank)DB.kasBank=[];if(f.akses&&f.akses.includes('jurnal')&&!f.akses.includes('kasbank'))f.akses.push('kasbank');buildNav();applyPermissions();renderAll();show('dashboard');}
+function doLogin(){
+  let u=$('lg_user').value.trim().toLowerCase();
+  let p=$('lg_pass').value;
+  let email = u==='iwan' ? 'juventusjogja83@gmail.com'
+            : u==='brian' ? 'dobrian746@gmail.com'
+            : u+'@jeha.local';
+  $('lg_err').innerText='⏳ Login...';
+  firebase.auth().signInWithEmailAndPassword(email,p)
+  .then(()=>{
+    if(cloudOn&&!cloudReady) listenCloud();
+    let t=setInterval(()=>{
+      if(cloudOn&&!cloudReady) return;
+      clearInterval(t);
+      lanjutLogin(u,p);
+    },300);
+  })
+  .catch(e=>{ $('lg_err').innerText='Username / Password salah!'; });
+}
+function lanjutLogin(u,p){
+  let f=DB.karyawan.find(k=>k.user===u&&k.pass===p);
+  if(!f){$('lg_err').innerText='Username / Password salah!';return}
+  currentUser=f;sessionStorage.setItem('JEHA_USER',u);
+  isAdmin=(f.jab||'').toLowerCase()==='admin';
+  $('loginPage').classList.add('hide');$('app').classList.remove('hide');
+  $('curUser').innerText=f.nama;$('curRole').innerText=f.jab;
+  if(!DB.kasBank)DB.kasBank=[];
+  if(f.akses&&f.akses.includes('jurnal')&&!f.akses.includes('kasbank'))f.akses.push('kasbank');
+  buildNav();applyPermissions();renderAll();show('dashboard');
+}
 function doLogout(){currentUser=null;sessionStorage.removeItem('JEHA_USER');$('loginPage').classList.remove('hide');$('app').classList.add('hide');}
 function buildNav(){let allowed=currentUser?currentUser.akses:pages;$('nav').innerHTML=pages.filter(p=>allowed.includes(p)).map(p=>`<button onclick="show('${p}')">${p.toUpperCase()}</button>`).join('')+(isAdmin?`<button onclick="exportData()">BACKUP</button>`:'');}
 function can(p){if(p=='hutang') return currentUser&&currentUser.akses.includes('pembelian'); return currentUser&&currentUser.akses.includes(p)}
@@ -431,7 +460,7 @@ function exportData(){let b=new Blob([JSON.stringify(DB)],{type:'application/jso
 $('j_tgl').value=tglLokal();$('b_tgl').value=$('j_tgl').value;$('ju_tgl').value=$('j_tgl').value;renderKaryawanForm();renderAll();
 try{$('j_paket').addEventListener('change',updatePaketInfo)}catch(e){}
 try{$('pk_jual').addEventListener('input',renderKomponen)}catch(e){}
-if(cloudOn){ listenCloud(); document.getElementById('syncStatus').innerText='☁️ Firebase Tersambung - Mode Cloud Aktif'; }
+if(cloudOn){ document.getElementById('syncStatus').innerText='☁️ Firebase siap - silakan login'; }
 function gambarGrafik(){
   const c=document.getElementById('chartJual');
   if(!c) return;
