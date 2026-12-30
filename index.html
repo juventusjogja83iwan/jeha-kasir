@@ -401,7 +401,7 @@ if(jenis==='penjualan_format'){
   let rows=fj.map((j,i)=>{
     let pend=j.total+j.diskon;
     tP+=pend; tF+=j.free||0; tD+=j.diskon; tH+=j.hpp;
-    let laba=pend-(j.free||0)-j.diskon-j.hpp;
+    let laba=pend-j.diskon-j.hpp;
     tL+=laba;
     let hppP=pend? (j.hpp/pend*100):0;
     let marP=pend? (laba/pend*100):0;
