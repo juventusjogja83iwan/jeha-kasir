@@ -675,19 +675,32 @@ saldoAkun = function(nama){
   (DB.tukar||[]).forEach(t=>{ if((t.akun||'Kas Tunai').toUpperCase()===nama.toUpperCase()) s += t.selisih||0; });
   return s;
 };
+  function hapusTukar(i){
+  if(!isAdmin){alert('Hanya Admin yang bisa Hapus!');return;}
+  let t=DB.tukar[i]; if(!t) return;
+  if(!confirm('HAPUS tukar '+t.no+' - '+t.pel+'?\nStok dikembalikan seperti sebelum tukar.\nSelisih kas '+rp(t.selisih)+' ikut hilang.')) return;
+  t.items.forEach(x=>{
+    let lama=DB.barang.find(b=>b.nama===x.lama); if(lama) lama.stok-=x.qtyLama;
+    let baru=DB.barang.find(b=>b.nama===x.baru); if(baru) baru.stok+=x.qtyBaru;
+  });
+  DB.tukar.splice(i,1);
+  save(); renderAll(); renderLaporan();
+  alert('Tukar dihapus, stok kembali!');
+}
 // laporan tukar
 let renderLaporanAsli = renderLaporan;
 renderLaporan = function(){
   if($('lap_jenis').value!=='tukar'){ renderLaporanAsli(); return; }
   let dari=$('lap_dari').value, sampai=$('lap_sampai').value;
-  let r=(DB.tukar||[]).filter(t=>(!dari||t.tgl>=dari)&&(!sampai||t.tgl<=sampai));
+  let r=(DB.tukar||[]).map((t,i)=>({...t,_idx:i})).filter(t=>(!dari||t.tgl>=dari)&&(!sampai||t.tgl<=sampai));
   let total=r.reduce((a,t)=>a+(t.selisih||0),0);
-  $('isiLaporan').innerHTML = '<h4>Tukar Barang ('+r.length+')</h4><table><tr><th>Tgl Tukar</th><th>No</th><th>Pelanggan</th><th>Barang Lama</th><th>Pengganti</th><th>Akun</th><th>Selisih Kas</th></tr>'+
-    r.map(t=>'<tr><td>'+t.tgl+'</td><td>'+t.no+'</td><td>'+t.pel+'</td><td>'+
-      t.items.map(x=>x.lama+' x'+x.qtyLama).join('<br>')+'</td><td>'+
-      t.items.map(x=>x.baru+' x'+x.qtyBaru).join('<br>')+'</td><td>'+(t.akun||'-')+'</td><td>'+
-      (t.selisih>=0?'+':'-')+rp(Math.abs(t.selisih))+'</td></tr>').join('')+
-    '<tr><td colspan=6><b>TOTAL SELISIH KAS</b></td><td><b>'+(total>=0?'+':'-')+rp(Math.abs(total))+'</b></td></tr></table>';
+  $('isiLaporan').innerHTML = '<h4>Tukar Barang ('+r.length+')</h4><table><tr><th>Tgl Tukar</th><th>No</th><th>Pelanggan</th><th>Barang Lama</th><th>Pengganti</th><th>Akun</th><th>Selisih Kas</th>'+(isAdmin?'<th>Aksi</th>':'')+'</tr>'+
+  r.map(t=>'<tr><td>'+t.tgl+'</td><td>'+t.no+'</td><td>'+t.pel+'</td><td>'+
+    t.items.map(x=>x.lama+' x'+x.qtyLama).join('<br>')+'</td><td>'+
+    t.items.map(x=>x.baru+' x'+x.qtyBaru).join('<br>')+'</td><td>'+(t.akun||'-')+'</td><td>'+
+    (t.selisih>=0?'+':'-')+rp(Math.abs(t.selisih))+'</td>'+
+    (isAdmin?'<td><button onclick="hapusTukar('+t._idx+')">Hapus</button></td>':'')+'</tr>').join('')+
+  '<tr><td colspan='+(isAdmin?7:6)+'><b>TOTAL SELISIH KAS</b></td><td><b>'+(total>=0?'+':'-')+rp(Math.abs(total))+'</b></td></tr></table>';
 };
 // opsi laporan + tombol Tukar di samping Retur
 (function(){
