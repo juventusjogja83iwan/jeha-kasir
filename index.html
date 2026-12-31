@@ -54,7 +54,16 @@ label{color:#e8c766 !important;font-weight:600}</style><script src="https://cdn.
 <section id="p-karyawan" class="page hide"><div class="card"><h3>Master Karyawan + Atur Hak Akses</h3><div class="row"><div><label>Nama Karyawan</label><input id="k_nama"></div><div><label>Username</label><input id="k_user"></div><div><label>Password</label><input id="k_pass" type="text"></div><div><label>Jabatan</label><select id="k_jab"><option>Admin</option><option>Owner</option><option>Kasir</option><option>Gudang</option><option>Staff</option></select></div></div><label>Hak Akses:</label><div class="chk" id="k_akses"></div><button class="btn btn4" onclick="saveKaryawan()">Simpan Karyawan</button></div><div class="card"><div id="tblKaryawan"></div></div></section>
 <section id="p-reseller" class="page hide"><div class="card"><h3>Master Reseller</h3><div class="row"><div><label>Nama Reseller</label><input id="r_nama"></div><div><label>No HP</label><input id="r_hp"></div><div><label>Alamat</label><input id="r_alamat"></div><div><label>Wilayah</label><input id="r_wil"></div><div><label>Area</label><input id="r_area"></div></div><button class="btn btnR" onclick="saveReseller()">Simpan Reseller</button></div><div class="card"><div id="tblReseller"></div></div></section>
 <section id="p-master" class="page hide"><div class="card"><h3>Master Barang</h3><div class="row"><div><label>Gudang</label><input id="m_gudang" list="l_gudang"><datalist id="l_gudang"></datalist></div><div><label>Kode</label><input id="m_kode" placeholder="BRG001"></div><div><label>Nama Barang</label><input id="m_nama"></div><div><label>Kategori</label><input id="m_kat" list="l_kat"><datalist id="l_kat"></datalist></div><div><label>Satuan</label><input id="m_sat" list="l_sat"><datalist id="l_sat"></datalist></div><div><label>Supplier</label><input id="m_sup" list="l_sup"><datalist id="l_sup"></datalist></div><div><label>Harga Beli</label><input id="m_beli" type="number" oninput="calcMargin()"></div><div><label>Harga Jual</label><input id="m_jual" type="number" oninput="calcMargin()"></div><div><label>Margin %</label><input id="m_margin" readonly></div><div><label>Laba Rp</label><input id="m_laba" readonly></div><div><label>Saldo Awal</label><input id="m_awal" type="number" value="0"></div><div><label>Stok Minimal</label><input id="m_min" type="number" value="5"></div></div><button class="btn btn4" onclick="saveBarang()">Simpan Barang</button> <button class="btn" onclick="resetBarang()">Reset</button></div><div class="card"><label>Filter Kategori</label><select id="filterKatBarang" onchange="renderBarang()"></select><label>Cari Nama Barang</label><input id="cariBarang" placeholder="Cari barang..." oninput="renderBarang()"><div id="tblBarang"></div></div></section>
-<section id="p-paket" class="page hide"><div class="card"><h3>Master Paket</h3><div class="row"><div><label>Nama Paket</label><input id="pk_nama"></div><div><label>Kategori Paket</label><input id="pk_kat" list="l_pkat"><datalist id="l_pkat"></datalist></div></div><div class="row3"><div><label>Cari Barang</label><select id="pk_barang"></select></div><div><label>Qty Dibutuhkan</label><input id="pk_qty" type="number" value="1"></div><div><label>&nbsp;</label><button class="btn btn2" onclick="addKomponen()">+ Tambah Komponen</button></div></div><div id="tblKomponen" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><div><label>HPP Paket (BISA DIEDIT)</label><input id="pk_hpp" type="number"></div><div><label>Harga Jual Paket (BISA DIEDIT)</label><input id="pk_jual" type="number"></div></div><button class="btn btn2" onclick="bagiHargaPaket()">Bagi Harga Set</button> <button class="btn btnP" onclick="savePaket()">Simpan Paket</button> <button class="btn" onclick="resetPaket()">Reset</button></div><div class="card"><h3>Daftar Paket</h3><div id="tblPaket"></div></div></section>
+<section id="p-paket" class="page hide"><div class="card"><h3>Master Paket</h3><div class="row"><div><label>Nama Paket</label><input id="pk_nama"></div><div><label>Kategori Paket</label><input id="pk_kat" list="l_pkat"><datalist id="l_pkat"></datalist></div></div><div class="row3"><div><label>Cari Barang</label><select id="pk_barang"></select></div><div><label>Qty Dibutuhkan</label><input id="pk_qty" type="number" value="1"></div><div><label>&nbsp;</label><button class="btn btn2" onclick="addKomponen()">+ Tambah Komponen</button></div></div><div id="tblKomponen" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><div><label>HPP Paket (BISA DIEDIT)</label><input id="pk_hpp" type="number"></div><div><label>Harga Jual Paket (BISA DIEDIT)</label><input id="pk_jual" type="number"></div></div><button class="btn btn2" onclick="bagiHargaPaket()">Bagi Harga Set</button> <button class="btn btnP" onclick="savePaket()">Simpan Paket</button> <button class="btn" onclick="resetPaket()">Reset</button></div><div class="card"><h3>Daftar Paket</h3>
+<div class="row">
+  <div><label>Filter Kategori</label>
+    <select id="filterKatPaket" onchange="renderPaket()"><option value="">Semua Kategori</option></select>
+  </div>
+  <div><label>Cari Nama Paket</label>
+    <input id="cariPaket" placeholder="Ketik nama paket..." oninput="renderPaket()">
+  </div>
+</div>
+<div id="tblPaket" style="margin-top:10px"></div></div></section>
 <section id="p-pelanggan" class="page hide"><div class="card"><h3>Pelanggan</h3><div class="row"><div><label>Nama</label><input id="p_nama"></div><div><label>No HP</label><input id="p_hp"></div><div><label>Wilayah</label><input id="p_wil" list="l_wil"><datalist id="l_wil"></datalist></div><div><label>Area</label><input id="p_area" list="l_area"><datalist id="l_area"></datalist></div><div><label>Tahu JEHA Dari?</label><input id="p_info" list="l_info" placeholder="Pilih atau ketik baru"><datalist id="l_info"></datalist></div></div><button class="btn btn4" onclick="savePelanggan()">Simpan Pelanggan</button></div><div class="card"><div id="tblPelanggan"></div></div></section>
 <section id="p-stok" class="page hide"><div class="card"><h3>Stok & Penyesuaian</h3><div class="row"><div><label>Pilih Barang</label><select id="st_barang"></select></div><div><label>Stok Baru</label><input id="st_baru" type="number"></div></div><label>Keterangan</label><input id="st_ket"><button class="btn" onclick="adjustStok()">Simpan Penyesuaian</button></div><div class="card"><label>Filter Kategori</label><select id="st_filter_kat" onchange="renderStok()" style="width:100%;margin-bottom:10px"></select><label>Cari Nama Barang</label><input id="st_cari" placeholder="Cari barang..." oninput="renderStok()" style="width:100%;margin-bottom:10px">
 <div id="tblStok"></div></div></section>
@@ -212,7 +221,35 @@ function editHPPPaket(i){
   p.hpp=+v; save(); renderPaket();
   alert('HPP berhasil diubah');
 }
-function renderPaket(){renderPaketForm();$('tblPaket').innerHTML=`<table><tr><th>Nama Paket</th><th>Kategori</th><th>Komponen</th><th>HPP</th><th>Harga Jual</th><th>Laba</th></tr>${DB.paket.map((p,i)=>{let laba=p.jual-p.hpp;let detail=p.komponen.map(c=>{let b=DB.barang.find(x=>x.nama===c.nama)||{};let hppSat=c.hpp??b.beli??0;let jualSat=c.jual??b.jual??0;return{nama:c.nama,qty:c.qty,hppSat:hppSat,jualSat:jualSat,laba:(jualSat-hppSat)*c.qty}});let totLaba=detail.reduce((s,c)=>s+c.laba,0);let rincian=detail.map(c=>`<tr><td>${c.nama}</td><td>${c.qty}</td><td>${rp(c.hppSat)}</td><td>${rp(c.jualSat)}</td><td>${rp(c.jualSat-c.hppSat)}</td><td>${rp(c.laba)}</td></tr>`).join('');return `<tr><td>${p.nama}<br><button onclick="editPaketFn('${p.nama}')">Edit</button> <button onclick="editHPPPaket(${i})">Edit HPP</button> <button onclick="hapusPaket(${i})">Hapus</button></td><td>${p.kat}</td><td>${p.komponen.map(c=>c.qty+'x '+c.nama).join(', ')}</td><td>${rp(p.hpp)}</td><td>${rp(p.jual)}</td><td>${rp(laba)}</td></tr><tr><td colspan="6"><b>Rincian laba per komponen:</b><table><tr><th>Komponen</th><th>Qty</th><th>HPP</th><th>Harga Jual di Paket</th><th>Laba/pcs</th><th>Total Laba</th></tr>${rincian}</table><small>Total laba komponen: ${rp(totLaba)}, laba paket: ${rp(laba)}</small></td></tr>`}).join('')}</table>`}
+function renderPaket(){
+  renderPaketForm();
+
+  // isi dropdown kategori otomatis
+  let sel = $('filterKatPaket');
+  let katDipilih = sel ? sel.value : '';
+  if(sel){
+    let kats = [...new Set(DB.paket.map(p=>p.kat).filter(Boolean))];
+    sel.innerHTML = '<option value="">Semua Kategori</option>' +
+      kats.map(k=>`<option value="${k}" ${k===katDipilih?'selected':''}>${k}</option>`).join('');
+  }
+  let cari = $('cariPaket') ? $('cariPaket').value.toLowerCase() : '';
+
+  // saring, tapi i tetap index asli di DB.paket
+  let daftar = DB.paket.map((p,i)=>({p,i})).filter(({p})=>
+    (!katDipilih || p.kat===katDipilih) &&
+    p.nama.toLowerCase().includes(cari)
+  );
+
+  $('tblPaket').innerHTML = `<table><tr><th>Nama Paket</th><th>Kategori</th><th>Komponen</th><th>HPP</th><th>Harga Jual</th><th>Laba</th></tr>${
+    daftar.length ? daftar.map(({p,i})=>{
+      let laba=p.jual-p.hpp;
+      let detail=p.komponen.map(c=>{let b=DB.barang.find(x=>x.nama===c.nama)||{};let hppSat=c.hpp??b.beli??0;let jualSat=c.jual??b.jual??0;return{nama:c.nama,qty:c.qty,hppSat:hppSat,jualSat:jualSat,laba:(jualSat-hppSat)*c.qty}});
+      let totLaba=detail.reduce((s,c)=>s+c.laba,0);
+      let rincian=detail.map(c=>`<tr><td>${c.nama}</td><td>${c.qty}</td><td>${rp(c.hppSat)}</td><td>${rp(c.jualSat)}</td><td>${rp(c.jualSat-c.hppSat)}</td><td>${rp(c.laba)}</td></tr>`).join('');
+      return `<tr><td>${p.nama}<br><button onclick="editPaketFn('${p.nama}')">Edit</button> <button onclick="editHPPPaket(${i})">Edit HPP</button> <button onclick="hapusPaket(${i})">Hapus</button></td><td>${p.kat}</td><td>${p.komponen.map(c=>c.qty+'x '+c.nama).join(', ')}</td><td>${rp(p.hpp)}</td><td>${rp(p.jual)}</td><td>${rp(laba)}</td></tr><tr><td colspan="6"><b>Rincian laba per komponen:</b><table><tr><th>Komponen</th><th>Qty</th><th>HPP</th><th>Harga Jual di Paket</th><th>Laba/pcs</th><th>Total Laba</th></tr>${rincian}</table><small>Total laba komponen: ${rp(totLaba)}, laba paket: ${rp(laba)}</small></td></tr>`;
+    }).join('') : '<tr><td colspan="6">Paket tidak ditemukan</td></tr>'
+  }</table>`;
+}
 function editPaketFn(n){let p=DB.paket.find(x=>x.nama===n);editPaket=n;$('pk_nama').value=p.nama;$('pk_kat').value=p.kat;$('pk_jual').value=p.jual;$('pk_hpp').value=p.hpp;komponen=JSON.parse(JSON.stringify(p.komponen));renderKomponen();}
 function hapusPaket(i){if(confirm('Hapus paket?')){DB.paket.splice(i,1);save();}}
 function savePelanggan(){let p={nama:$('p_nama').value,hp:$('p_hp').value,wil:$('p_wil').value,area:$('p_area').value,info:$('p_info').value};if(!p.nama)return alert('Nama wajib');if(editIdxPelanggan >= 0){DB.pelanggan[editIdxPelanggan] = p; editIdxPelanggan = -1;} else {DB.pelanggan.push(p);}save();alert('Pelanggan tersimpan')}
