@@ -359,8 +359,8 @@ function simpanPembelian(){
   editBeliIdx=null;
   }
   if(!DB.bayarHutang) DB.bayarHutang=[];
-  function getHutang(idx){ return String(idx).startsWith('A') ? DB.hutangAwal[+String(idx).slice(1)] : DB.beli[idx]; }
-function tambahHutangAwal(){ let sup=document.getElementById('hutAwal_sup').value.trim(); let nom=parseInt(document.getElementById('hutAwal_nom').value||0); if(!sup||!nom||nom<=0) return alert('Isi supplier dan nominal!'); DB.hutangAwal.push({sup,total:nom,hutang:nom,no:'SALDO AWAL',tgl:new Date().toISOString().slice(0,10),tempo:''}); save(); renderHutang(); document.getElementById('hutAwal_nom').value=''; alert('Saldo awal hutang '+sup+' '+rp(nom)+' ditambahkan'); }
+function getHutang(idx){ return String(idx).startsWith('A') ? DB.hutangAwal[+String(idx).slice(1)] : DB.beli[idx]; }
+function tambahHutangAwal(){ let sup=document.getElementById('hutAwal_sup').value.trim(); let nom=parseInt(document.getElementById('hutAwal_nom').value||0); if(!sup||!nom||nom<=0) return alert('Isi supplier dan nominal!'); DB.hutangAwal=DB.hutangAwal||[];DB.hutangAwal.push({sup,total:nom,hutang:nom,no:'SALDO AWAL',tgl:new Date().toISOString().slice(0,10),tempo:''}); save(); renderHutang(); document.getElementById('hutAwal_nom').value=''; alert('Saldo awal hutang '+sup+' '+rp(nom)+' ditambahkan'); }
 function hapusHutangAwal(idx){ let i=+String(idx).slice(1); let b=DB.hutangAwal[i]; if(b.hutang!==b.total) return alert('Sudah ada pembayaran, tidak bisa dihapus'); if(!confirm('Hapus saldo awal '+b.sup+' '+rp(b.total)+'?')) return; DB.hutangAwal.splice(i,1); save(); renderHutang(); }
 function renderHutang(){
   let supSet=[...new Set([...(DB.beli||[]).map(b=>b.sup),...(DB.hutangAwal||[]).map(b=>b.sup),...((DB.supplier||[]).map(s=>s.nama||s))].filter(Boolean))]; let dl=document.getElementById('listSupplierAwal'); if(dl) dl.innerHTML=supSet.map(s=>`<option value="${s}">`).join('');
